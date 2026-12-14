@@ -1,0 +1,36 @@
+CARNET DE CUISINE — V8.6
+
+CONTENU DU PACK
+- index.html : application
+- manifest.webmanifest + sw.js : installation PWA, cache hors ligne et réception des liens/texte partagés
+- icon.svg, icon-192.png, icon-512.png : icônes
+
+NOUVEAUTÉS V8.6
+- Bibliothèque « Documents » pour retrouver les PDF analysés.
+- Conservation du PDF original dans IndexedDB sur l’appareil, sans l’encoder dans le stockage des recettes.
+- Association du même PDF à toutes les recettes extraites d’un livre ou recueil.
+- Consultation du PDF depuis la fiche recette ou depuis la bibliothèque, avec possibilité de téléchargement.
+- Suppression d’un PDF depuis la bibliothèque après confirmation. Les recettes restent conservées.
+- Les sauvegardes JSON incluent désormais les PDF afin de permettre leur transfert/restauration sur un autre appareil.
+- Catégorie « Thermomix » disponible dans les catégories, les suggestions IA et les filtres.
+
+INSTALLATION SUR GITHUB PAGES
+1. Avant toute modification, ouvre ton application actuelle et exporte une sauvegarde JSON.
+2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
+3. Ajoute/remplace TOUS les fichiers de ce pack à la racine du dépôt (pas dans un sous-dossier).
+4. Vérifie que index.html, sw.js, manifest.webmanifest et les trois icônes sont au même niveau.
+5. Valide les modifications (Commit changes), puis attends le déploiement GitHub Pages.
+6. Ouvre l’application et vérifie que tes recettes sont présentes. La clé de stockage carnetCuisine_v3 est conservée.
+7. Si l’application est installée comme PWA, ferme-la complètement puis rouvre-la pour charger la nouvelle version.
+
+À SAVOIR
+- Les recettes et photos restent enregistrées localement dans le navigateur. Les PDF sont stockés séparément dans IndexedDB, sur le même appareil et le même navigateur.
+- Les analyses Gemini nécessitent une connexion Internet et une clé API configurée. La clé reste locale et n’est jamais incluse dans les sauvegardes.
+- Les sauvegardes V8.6 incluent les PDF : elles peuvent donc être volumineuses. Prévois suffisamment d’espace lors de l’export et du transfert.
+- Les anciennes sauvegardes V8.5 restent importables ; elles ne contiennent simplement pas de PDF conservés.
+- Il n’y a pas de synchronisation automatique entre appareils. Pour transférer les recettes et les PDF, exporte une sauvegarde V8.6 puis importe-la sur l’autre appareil.
+- Un PDF n’est conservé dans la bibliothèque qu’après une analyse Gemini réussie. En mode livre, le même fichier est associé à chacune des recettes importées.
+- Si tu supprimes une recette, son PDF reste dans la bibliothèque. Si tu supprimes le PDF, les recettes restent mais le document original n’est plus consultable.
+- Sur certains navigateurs mobiles, l’aperçu PDF intégré peut être limité ; le bouton de téléchargement permet alors de l’ouvrir dans le lecteur PDF du téléphone.
+
+La syntaxe JavaScript a été vérifiée. Le fonctionnement complet de l’import Gemini, de la consultation PDF et des sauvegardes doit encore être confirmé dans ton navigateur après installation.
