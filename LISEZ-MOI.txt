@@ -1,11 +1,11 @@
-CARNET DE CUISINE — V8.6
+CARNET DE CUISINE — V8.7
 
 CONTENU DU PACK
 - index.html : application
 - manifest.webmanifest + sw.js : installation PWA, cache hors ligne et réception des liens/texte partagés
 - icon.svg, icon-192.png, icon-512.png : icônes
 
-NOUVEAUTÉS V8.6
+NOUVEAUTÉS V8.7
 - Bibliothèque « Documents » pour retrouver les PDF analysés.
 - Conservation du PDF original dans IndexedDB sur l’appareil, sans l’encoder dans le stockage des recettes.
 - Association du même PDF à toutes les recettes extraites d’un livre ou recueil.
@@ -26,11 +26,20 @@ INSTALLATION SUR GITHUB PAGES
 À SAVOIR
 - Les recettes et photos restent enregistrées localement dans le navigateur. Les PDF sont stockés séparément dans IndexedDB, sur le même appareil et le même navigateur.
 - Les analyses Gemini nécessitent une connexion Internet et une clé API configurée. La clé reste locale et n’est jamais incluse dans les sauvegardes.
-- Les sauvegardes V8.6 incluent les PDF : elles peuvent donc être volumineuses. Prévois suffisamment d’espace lors de l’export et du transfert.
+- Les sauvegardes V8.7 incluent les PDF : elles peuvent donc être volumineuses. Prévois suffisamment d’espace lors de l’export et du transfert.
 - Les anciennes sauvegardes V8.5 restent importables ; elles ne contiennent simplement pas de PDF conservés.
-- Il n’y a pas de synchronisation automatique entre appareils. Pour transférer les recettes et les PDF, exporte une sauvegarde V8.6 puis importe-la sur l’autre appareil.
+- Il n’y a pas de synchronisation automatique entre appareils. Pour transférer les recettes et les PDF, exporte une sauvegarde V8.7 puis importe-la sur l’autre appareil.
 - Un PDF n’est conservé dans la bibliothèque qu’après une analyse Gemini réussie. En mode livre, le même fichier est associé à chacune des recettes importées.
 - Si tu supprimes une recette, son PDF reste dans la bibliothèque. Si tu supprimes le PDF, les recettes restent mais le document original n’est plus consultable.
 - Sur certains navigateurs mobiles, l’aperçu PDF intégré peut être limité ; le bouton de téléchargement permet alors de l’ouvrir dans le lecteur PDF du téléphone.
 
 La syntaxe JavaScript a été vérifiée. Le fonctionnement complet de l’import Gemini, de la consultation PDF et des sauvegardes doit encore être confirmé dans ton navigateur après installation.
+
+CORRECTIF V8.7
+- Une erreur de sauvegarde ne peut plus être masquée par un faux message de réussite. En cas d’échec, la recette n’est pas ajoutée à l’affichage et le formulaire reste ouvert.
+- Le carnet vérifie désormais le résultat de la sauvegarde avant de confirmer l’ajout ou la modification d’une recette.
+
+STOCKAGE DES PHOTOS V8.7
+- Les photos des recettes sont désormais conservées dans une base locale IndexedDB distincte des données textuelles. Cela évite de remplir la petite capacité de localStorage.
+- Au premier lancement, les anciennes photos intégrées aux recettes sont migrées automatiquement. Garde l’application ouverte jusqu’à la fin du chargement.
+- Les sauvegardes exportées continuent d’inclure les photos et restent transportables vers un autre appareil.
