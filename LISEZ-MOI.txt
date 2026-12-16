@@ -1,38 +1,46 @@
-CARNET DE CUISINE — V8.8
+CARNET DE CUISINE — V9.0
 
-NOUVEAUTÉS V8.8 — BIBLIOTHÈQUE INTELLIGENTE
-- Recherche dans les titres, catégories, ingrédients, étapes, notes, tags et liens sources.
-- Filtres combinables : catégorie, durée maximale, difficulté, note minimale, présence d’une photo et favoris uniquement.
-- Tri par date d’ajout, nom, note ou durée estimée.
-- Recherche et tri propres à la rubrique Favoris.
-- Réinitialisation de tous les filtres en un seul geste.
-- Les recettes dont la durée n’est pas renseignée restent visibles tant qu’un filtre de durée n’est pas activé.
+NOUVEAUTÉS V9.0 — IMPORTATION IA EN MASSE
+- Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
+- File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
+- Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
+- Compression et redimensionnement des images avant analyse.
+- Progression, états en attente / terminés / erreurs, reprise et relance des erreurs.
+- Sélection multiple des recettes détectées et importation groupée avec leur photo d'origine.
+- Possibilité de corriger le titre avant validation.
+- Les analyses photo classiques sont également compressées avant envoi.
 
-FONCTIONNALITÉS CONSERVÉES DE LA V8.7
+LIMITES SANS SERVEUR
+- L'analyse continue tant que le navigateur laisse la page active, y compris pendant la navigation dans les rubriques de l'application.
+- Android/Chrome peut suspendre JavaScript lorsque l'application passe en arrière-plan ou est fermée. Les tâches et résultats sont conservés localement ; après réouverture, ouvrir « Importer plusieurs photos » puis appuyer sur « Lancer / reprendre l'analyse ».
+- Le traitement n'est donc pas garanti lorsque l'application est complètement fermée.
+- Une photo est analysée par requête. Pour environ 1 000 photos, prévoir un traitement long et tenir compte des quotas Gemini. En cas de quota, la file est conservée et peut être reprise plus tard.
+- Les photos en attente occupent de l'espace sur l'appareil. Ne videz pas les données du navigateur pendant l'importation.
+
+FONCTIONNALITÉS CONSERVÉES
 - Recettes, catégories, favoris, menus et liste de courses.
-- Import et analyse de recettes avec Gemini.
-- Galerie de photos par recette et stockage des photos dans IndexedDB.
-- Bibliothèque des PDF originaux et association des documents aux recettes.
-- Sauvegardes JSON avec recettes, photos et documents.
-- Partage de liens/texte vers l’application et fonctionnement PWA.
+- Recherche avancée, filtres combinés et tri de la V8.8.
+- Assistant de cuisine Gemini de la V8.9.
+- Import de recettes depuis texte, lien, photos, vidéo et documents.
+- Galerie de photos, bibliothèque des PDF et sauvegardes JSON.
 - Clé de stockage des recettes conservée : carnetCuisine_v3.
+- Photos et documents existants conservés dans leurs bases IndexedDB respectives.
 
 INSTALLATION SUR GITHUB PAGES
-1. Ouvre ton application actuelle et exporte une sauvegarde JSON par précaution.
+1. Exporte une sauvegarde JSON depuis l'application.
 2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
-3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V8_8 à la racine du dépôt (pas dans un sous-dossier).
+3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_0 à la racine du dépôt (pas dans un sous-dossier).
 4. Vérifie que index.html, sw.js, manifest.webmanifest et les icônes sont au même niveau.
 5. Valide les modifications avec Commit changes et attends le déploiement GitHub Pages.
-6. Rouvre le site. Si tu utilises l’application installée, ferme-la complètement puis relance-la.
+6. Rouvre le site. Si tu utilises l'application installée, ferme-la puis relance-la.
 
 À SAVOIR
-- Les recettes et données restent locales au navigateur. Les photos et PDF sont conservés dans IndexedDB sur le même appareil et le même navigateur.
-- Les analyses Gemini nécessitent Internet et une clé API configurée. La clé reste locale et n’est pas incluse dans les sauvegardes.
-- Il n’y a pas encore de synchronisation automatique entre appareils. Pour transférer le carnet, utilise une sauvegarde JSON puis importe-la sur l’autre appareil.
-- Ne supprime pas les données du navigateur pour effectuer une mise à jour.
+- Les recettes restent locales au navigateur. La clé Gemini est conservée localement et n'est pas incluse dans les sauvegardes.
+- La file d'importation est stockée séparément dans IndexedDB ; elle n'est pas incluse dans les sauvegardes de recettes.
+- Aucun serveur n'est utilisé et aucune synchronisation entre appareils n'est ajoutée.
 
-VÉRIFICATIONS EFFECTUÉES POUR LA V8.8
-- Syntaxe JavaScript vérifiée.
+VÉRIFICATIONS
+- Syntaxe JavaScript vérifiée avec Node.js.
+- Identifiants HTML vérifiés pour l'absence de doublons.
 - Archive ZIP vérifiée.
-- Identifiants HTML des nouveaux contrôles vérifiés : aucun doublon.
-- Le fonctionnement complet doit encore être confirmé dans le navigateur après installation.
+- Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
