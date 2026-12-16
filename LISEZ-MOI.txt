@@ -1,6 +1,6 @@
-CARNET DE CUISINE — V9.0
+CARNET DE CUISINE — V9.1
 
-NOUVEAUTÉS V9.0 — IMPORTATION IA EN MASSE
+NOUVEAUTÉS V9.1 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
 - Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
 - File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
 - Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
@@ -8,7 +8,9 @@ NOUVEAUTÉS V9.0 — IMPORTATION IA EN MASSE
 - Progression, états en attente / terminés / erreurs, reprise et relance des erreurs.
 - Sélection multiple des recettes détectées et importation groupée avec leur photo d'origine.
 - Possibilité de corriger le titre avant validation.
-- Les analyses photo classiques sont également compressées avant envoi.
+- Une même photo peut produire plusieurs recettes distinctes, chacune avec sa propre case de sélection et sa fiche indépendante.
+- Les PDF et documents sont systématiquement analysés pour détecter toutes les recettes distinctes ; les fiches créées restent liées au PDF original.
+- L’analyse depuis une fiche peut aussi détecter plusieurs recettes sur les médias transmis et ouvrir la validation groupée.
 
 LIMITES SANS SERVEUR
 - L'analyse continue tant que le navigateur laisse la page active, y compris pendant la navigation dans les rubriques de l'application.
@@ -29,7 +31,7 @@ FONCTIONNALITÉS CONSERVÉES
 INSTALLATION SUR GITHUB PAGES
 1. Exporte une sauvegarde JSON depuis l'application.
 2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
-3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_0 à la racine du dépôt (pas dans un sous-dossier).
+3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_1 à la racine du dépôt (pas dans un sous-dossier).
 4. Vérifie que index.html, sw.js, manifest.webmanifest et les icônes sont au même niveau.
 5. Valide les modifications avec Commit changes et attends le déploiement GitHub Pages.
 6. Rouvre le site. Si tu utilises l'application installée, ferme-la puis relance-la.
