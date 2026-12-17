@@ -1,6 +1,6 @@
-CARNET DE CUISINE — V9.2
+CARNET DE CUISINE — V9.3
 
-NOUVEAUTÉS V9.2 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
+NOUVEAUTÉS V9.3 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
 - Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
 - File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
 - Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
@@ -48,4 +48,4 @@ VÉRIFICATIONS
 - Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
 
 
-Nouveautés V9.2 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
+Nouveautés V9.3 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
