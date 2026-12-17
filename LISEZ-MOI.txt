@@ -1,6 +1,6 @@
-CARNET DE CUISINE — V9.1
+CARNET DE CUISINE — V9.2
 
-NOUVEAUTÉS V9.1 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
+NOUVEAUTÉS V9.2 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
 - Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
 - File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
 - Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
@@ -31,14 +31,14 @@ FONCTIONNALITÉS CONSERVÉES
 INSTALLATION SUR GITHUB PAGES
 1. Exporte une sauvegarde JSON depuis l'application.
 2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
-3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_1 à la racine du dépôt (pas dans un sous-dossier).
+3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_2 à la racine du dépôt (pas dans un sous-dossier).
 4. Vérifie que index.html, sw.js, manifest.webmanifest et les icônes sont au même niveau.
 5. Valide les modifications avec Commit changes et attends le déploiement GitHub Pages.
 6. Rouvre le site. Si tu utilises l'application installée, ferme-la puis relance-la.
 
 À SAVOIR
 - Les recettes restent locales au navigateur. La clé Gemini est conservée localement et n'est pas incluse dans les sauvegardes.
-- La file d'importation est stockée séparément dans IndexedDB ; elle n'est pas incluse dans les sauvegardes de recettes.
+- Les files d’importation photo et PDF sont stockées séparément dans IndexedDB ; elles ne sont pas incluses dans les sauvegardes de recettes. Les PDF déjà ajoutés à la bibliothèque documentaire sont, eux, inclus dans la sauvegarde.
 - Aucun serveur n'est utilisé et aucune synchronisation entre appareils n'est ajoutée.
 
 VÉRIFICATIONS
@@ -46,3 +46,6 @@ VÉRIFICATIONS
 - Identifiants HTML vérifiés pour l'absence de doublons.
 - Archive ZIP vérifiée.
 - Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
+
+
+Nouveautés V9.2 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
