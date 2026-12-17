@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V9.2</title>
+<title>Carnet de Cuisine — V9.3.1</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -80,7 +80,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.2</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.3.1</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -128,7 +128,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
   <div class="empty hidden" id="documentsEmpty"><div class="big">📚</div><h3>Aucun document enregistré</h3><p>Les PDF seront ajoutés ici après leur analyse.</p></div>
  </section>
 </main>
-<footer><span>✳ Carnet de Cuisine V9.2</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V9.3.1</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -217,7 +217,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <div class="formactions"><button type="button" class="btn line" data-close="bulkModal">Annuler</button><button type="button" class="btn primary" id="bulkImportBtn">Valider et importer les recettes sélectionnées</button></div>
  </section></div>
 <div class="modalbg hidden" id="batchModal"><section class="modal pad" style="max-width:780px">
- <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.2</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
+ <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.3.1</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
  <div class="importbox"><label class="field">Sélectionner les photos (plusieurs centaines possibles)<input type="file" id="batchFiles" accept="image/*" multiple></label><p class="subtle">Les photos sont conservées localement dans la file d'attente. Une photo est analysée à la fois pour limiter les erreurs et les quotas.</p><div class="media-actions"><button type="button" class="btn primary" id="batchStart">Lancer / reprendre l'analyse</button><button type="button" class="btn line" id="batchPause">Mettre en pause</button></div></div>
  <div class="ocr-status" id="batchStatus" role="status">Aucune photo dans la file.</div>
  <div class="batch-progress"><div id="batchProgressBar"></div></div>
@@ -835,6 +835,12 @@ async function readRecipeDocument(file){
  if(text.length>90000)text=text.slice(0,90000)+"\n[Texte tronqué pour respecter la taille de l’analyse.]";
  return {kind:"text",text,links:[...new Set(links.map(validHttpUrl).filter(Boolean))]};
 }
+function normalizeTextList(value){
+ if(Array.isArray(value))return value.map(v=>String(v??"").trim()).filter(Boolean);
+ if(value===null||value===undefined||value==="")return [];
+ if(typeof value==="string")return value.split(/[\n;,•]+/).map(v=>v.trim()).filter(Boolean);
+ return [String(value).trim()].filter(Boolean);
+}
 let bulkRecipes=[],bulkPhotoDataUrls=[];
 function multiRecipePrompt(sourceText){return `Tu es un expert en extraction de recettes. Analyse l'intégralité du document joint (texte et pages PDF/images). Détecte CHAQUE recette distincte, y compris plusieurs recettes sur une même page, dans des encadrés, colonnes ou fiches. Ne fusionne jamais deux recettes. Ignore sommaires, publicités et simples mentions de plats sans recette exploitable. Pour chaque recette, retourne un objet avec title, category (choisie parmi : ${CATS.join(", ")}), categories (liste secondaire dans la même liste), sourceUrls (URL http/https explicites uniquement), servings, time, temperature, difficulty, ingredients (quantités exactement visibles), steps (ordre original), notes, sourcePages (numéros de pages PDF si identifiables), confirmed, inferred, uncertain, missing. N'invente aucune donnée. Si une donnée manque, laisse-la vide et indique-la dans missing. Réponds exclusivement au format JSON {"recipes":[...]}. Une recette = un objet indépendant. Si aucune recette complète, retourne {"recipes":[]}.
 Texte extrait du document (peut être incomplet si le PDF est scanné) :
@@ -843,7 +849,7 @@ function showBulkRecipes(recipes,filename,photoDataUrls=[]){
  bulkRecipes=recipes.filter(r=>r&&String(r.title||"").trim());bulkPhotoDataUrls=Array.isArray(photoDataUrls)?photoDataUrls.filter(Boolean):(photoDataUrls?[photoDataUrls]:[]);
  if(!bulkRecipes.length)throw new Error("Aucune recette distincte exploitable n’a été détectée.");
  $("bulkSummary").textContent=`${bulkRecipes.length} recette(s) distincte(s) repérée(s) dans « ${filename} ». Chaque ligne deviendra une fiche indépendante. Coche celles à importer.`;
- $("bulkList").innerHTML=bulkRecipes.map((r,i)=>`<label class="bulk-item"><input type="checkbox" data-bulk-index="${i}" checked><span><strong>${esc(r.title||"Recette sans titre")}</strong><small>${esc(r.category||"Catégorie à définir")} · ${r.servings?esc(r.servings)+" pers.":"Portions non indiquées"} · ${esc(r.time||"Temps non indiqué")} · ${(r.ingredients||[]).length} ingrédient(s) · ${(r.steps||[]).length} étape(s)${r.sourcePages?.length?" · Page(s) : "+esc(r.sourcePages.join(", ")):""}${(r.missing||[]).length?" · À vérifier : "+esc(r.missing.join(", ")):""}</small></span></label>`).join("");
+ $("bulkList").innerHTML=bulkRecipes.map((r,i)=>`<label class="bulk-item"><input type="checkbox" data-bulk-index="${i}" checked><span><strong>${esc(r.title||"Recette sans titre")}</strong><small>${esc(r.category||"Catégorie à définir")} · ${r.servings?esc(r.servings)+" pers.":"Portions non indiquées"} · ${esc(r.time||"Temps non indiqué")} · ${(r.ingredients||[]).length} ingrédient(s) · ${(r.steps||[]).length} étape(s)${normalizeTextList(r.sourcePages).length?" · Page(s) : "+esc(normalizeTextList(r.sourcePages).join(", ")):""}${normalizeTextList(r.missing).length?" · À vérifier : "+esc(normalizeTextList(r.missing).join(", ")):""}</small></span></label>`).join("");
  open("bulkModal");
 }
 async function analyzeRecipeDocument(){
@@ -864,8 +870,8 @@ async function analyzeRecipeDocument(){
 }
 function buildRecipeRecord(r,created,photo="",documentIds=[],gallery=[]){
  const category=CATS.includes(r.category)?r.category:guessCategory((r.category||"")+" "+r.title)||"Autres",categories=[...new Set([category,...(Array.isArray(r.categories)?r.categories.filter(c=>CATS.includes(c)):[])])],n=String(r.servings||"").match(/\d+/);
- const sourcePages=Array.isArray(r.sourcePages)&&r.sourcePages.length?"Pages du document source : "+r.sourcePages.join(", "):"";
- return {id:uid(),title:String(r.title||"Recette sans titre").trim(),category,categories,servings:n?Number(n[0]):0,time:String(r.time||""),temperature:String(r.temperature||""),difficulty:["Facile","Moyen","Technique"].includes(r.difficulty)?r.difficulty:"",url:validHttpUrl((r.sourceUrls||[])[0]||""),sourceUrls:[...new Set((r.sourceUrls||[]).map(validHttpUrl).filter(Boolean))],ingredients:Array.isArray(r.ingredients)?r.ingredients.map(String):[],steps:Array.isArray(r.steps)?r.steps.map(String):[],rating:0,tags:[],notes:[r.notes||"",sourcePages,r.missing?.length?"À vérifier : "+r.missing.join(", "):""].filter(Boolean).join("\n"),image:photo||"",gallery:Array.isArray(gallery)?gallery.filter(Boolean):[],sourceDocumentIds:documentIds.filter(Boolean),favorite:false,created};
+ const sourcePages=normalizeTextList(r.sourcePages).length?"Pages du document source : "+normalizeTextList(r.sourcePages).join(", "):"";
+ return {id:uid(),title:String(r.title||"Recette sans titre").trim(),category,categories,servings:n?Number(n[0]):0,time:String(r.time||""),temperature:String(r.temperature||""),difficulty:["Facile","Moyen","Technique"].includes(r.difficulty)?r.difficulty:"",url:validHttpUrl((r.sourceUrls||[])[0]||""),sourceUrls:[...new Set((r.sourceUrls||[]).map(validHttpUrl).filter(Boolean))],ingredients:Array.isArray(r.ingredients)?r.ingredients.map(String):[],steps:Array.isArray(r.steps)?r.steps.map(String):[],rating:0,tags:[],notes:[r.notes||"",sourcePages,normalizeTextList(r.missing).length?"À vérifier : "+normalizeTextList(r.missing).join(", "):""].filter(Boolean).join("\n"),image:photo||"",gallery:Array.isArray(gallery)?gallery.filter(Boolean):[],sourceDocumentIds:documentIds.filter(Boolean),favorite:false,created};
 }
 async function importBulkRecipes(){
  const chosen=[...$("bulkList").querySelectorAll("[data-bulk-index]:checked")].map(x=>bulkRecipes[Number(x.dataset.bulkIndex)]).filter(Boolean);

@@ -1,6 +1,6 @@
-CARNET DE CUISINE — V9.3
+CARNET DE CUISINE — V9.3.1
 
-NOUVEAUTÉS V9.3 — DÉTECTION DE PLUSIEURS RECETTES PAR SOURCE
+NOUVEAUTÉS V9.3.1 — CORRECTION DE L’IMPORT ET DES CHAMPS GEMINI
 - Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
 - File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
 - Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
@@ -31,7 +31,7 @@ FONCTIONNALITÉS CONSERVÉES
 INSTALLATION SUR GITHUB PAGES
 1. Exporte une sauvegarde JSON depuis l'application.
 2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
-3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_2 à la racine du dépôt (pas dans un sous-dossier).
+3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_3_1 à la racine du dépôt (pas dans un sous-dossier).
 4. Vérifie que index.html, sw.js, manifest.webmanifest et les icônes sont au même niveau.
 5. Valide les modifications avec Commit changes et attends le déploiement GitHub Pages.
 6. Rouvre le site. Si tu utilises l'application installée, ferme-la puis relance-la.
@@ -48,4 +48,9 @@ VÉRIFICATIONS
 - Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
 
 
-Nouveautés V9.3 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
+Nouveautés V9.3.1 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
+
+
+CORRECTION V9.3.1
+- Correction du blocage « r.missing.join is not a function » : les champs de vérification et de pages acceptent désormais une liste, du texte ou une valeur absente.
+- Version affichée et cache mis à jour en V9.3.1.
