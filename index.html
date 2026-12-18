@@ -955,7 +955,7 @@ function findExistingRecipeForContinuation(candidate){
   const ingredientTokens=duplicateNormalize(Array.isArray(candidate.ingredients)?candidate.ingredients.join(" "):candidate.ingredients||"");
   const existingIngredientTokens=duplicateNormalize(Array.isArray(recipe.ingredients)?recipe.ingredients.join(" "):recipe.ingredients||"");
   if(titleTokens.length<2||existingTitleTokens.length<2||ingredientTokens.length<3||existingIngredientTokens.length<3)continue;
-  const strong=score.title>=.78&&score.ingredients>=.52&&(score.steps>=.12||score.ingredients>=.68);
+  const strong=score.title>=.72&&((score.ingredients>=.42&&score.steps>=.12)||(score.steps>=.34&&score.ingredients>=.18)||score.title>=.92&&(score.ingredients>=.25||score.steps>=.22));
   if(strong&&(!best||score.score>best.score))best={recipe,score:score.score,title:score.title,ingredients:score.ingredients,steps:score.steps};
  }
  return best;
@@ -1010,7 +1010,7 @@ async function importBatchSelected(){
     mergeRecipeContinuation(target,group.recipe);
     if(!addedPhotoData.has(target.id))addedPhotoData.set(target.id,new Set([target.image,...(target.gallery||[])].filter(Boolean)));
     const known=addedPhotoData.get(target.id);
-    for(const photo of photos)if(!known.has(photo)&&(target.gallery||[]).length<5&&target.image!==photo){target.gallery=Array.isArray(target.gallery)?target.gallery:[];target.gallery.push(photo);known.add(photo)}
+    for(const photo of photos)if(!known.has(photo)&&target.image!==photo){target.gallery=Array.isArray(target.gallery)?target.gallery:[];target.gallery.push(photo);known.add(photo)}
     await prepareRecipePhotos(target);
    }else{
     const rec=buildRecipeRecord(group.recipe,now+i,photos[0]||"",[],photos.slice(1,6));
