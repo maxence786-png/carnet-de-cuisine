@@ -1,6 +1,15 @@
-CARNET DE CUISINE — V9.3.1
+CARNET DE CUISINE — V9.5
 
-NOUVEAUTÉS V9.3.1 — CORRECTION DE L’IMPORT ET DES CHAMPS GEMINI
+NOUVEAUTÉ V9.5 — ONGLET « À DÉCOUVRIR »
+- Nouvel onglet dédié aux recettes jamais réalisées.
+- Recherche, filtre par catégorie et tri (date d’ajout, nom, note, durée).
+- Compteur des recettes à découvrir et du nombre total de recettes.
+- Ouvrir une fiche depuis cet onglet permet de valider une réalisation ; la recette disparaît automatiquement de la liste « À découvrir » après enregistrement.
+- Les réalisations, dates et compteurs restent enregistrés dans la fiche de chaque recette.
+
+CARNET DE CUISINE — V9.5
+
+NOUVEAUTÉS V9.5 — SUIVI DES RECETTES RÉALISÉES
 - Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
 - File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
 - Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
@@ -48,9 +57,16 @@ VÉRIFICATIONS
 - Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
 
 
-Nouveautés V9.3.1 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
+Nouveautés V9.5 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
 
 
-CORRECTION V9.3.1
+SUIVI DES RECETTES RÉALISÉES
+- Bouton « Valider une réalisation » dans chaque fiche recette.
+- Compteur du nombre de fois où chaque recette a été préparée, avec date de chaque réalisation.
+- Rubrique « Suivi cuisine » : recettes jamais réalisées, déjà réalisées, recherche et tris par fréquence.
+- Statistiques : nombre de recettes testées, jamais réalisées et total des préparations.
+- Les réalisations sont conservées dans les données de chaque recette et incluses dans les sauvegardes JSON.
+
+INFORMATIONS DE VERSION V9.5
 - Correction du blocage « r.missing.join is not a function » : les champs de vérification et de pages acceptent désormais une liste, du texte ou une valeur absente.
-- Version affichée et cache mis à jour en V9.3.1.
+- Version affichée et cache mis à jour en V9.5.
