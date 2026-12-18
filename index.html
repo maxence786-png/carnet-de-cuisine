@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V9.6</title>
+<title>Carnet de Cuisine — V9.7</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -80,7 +80,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.6</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.7</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -140,7 +140,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
   <div class="empty hidden" id="documentsEmpty"><div class="big">📚</div><h3>Aucun document enregistré</h3><p>Les PDF seront ajoutés ici après leur analyse.</p></div>
  </section>
 </main>
-<footer><span>✳ Carnet de Cuisine V9.6</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V9.7</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -229,7 +229,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <div class="formactions"><button type="button" class="btn line" data-close="bulkModal">Annuler</button><button type="button" class="btn primary" id="bulkImportBtn">Valider et importer les recettes sélectionnées</button></div>
  </section></div>
 <div class="modalbg hidden" id="batchModal"><section class="modal pad" style="max-width:780px">
- <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.6</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
+ <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.7</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
  <div class="importbox"><label class="field">Sélectionner les photos (plusieurs centaines possibles)<input type="file" id="batchFiles" accept="image/*" multiple></label><p class="subtle">Les photos sont conservées localement dans la file d'attente. Une photo est analysée à la fois pour limiter les erreurs et les quotas.</p><div class="media-actions"><button type="button" class="btn primary" id="batchStart">Lancer / reprendre l'analyse</button><button type="button" class="btn line" id="batchPause">Mettre en pause</button></div></div>
  <div class="ocr-status" id="batchStatus" role="status">Aucune photo dans la file.</div>
  <div class="batch-progress"><div id="batchProgressBar"></div></div>
@@ -934,17 +934,58 @@ async function runBatch(){
  await batchPut(job);await renderBatch();if(job.status==="error"&&/429|quota/i.test(job.error)){job.status="pending";job.error="Quota atteint — à reprendre";await batchPut(job);batchPauseRequested=true;toast("Quota Gemini atteint. La file est sauvegardée ; reprenez plus tard.")}}
  }finally{batchRunning=false;await renderBatch()}
 }
+function photoRecipeIdentityMatch(a,b){
+ const score=recipeDuplicateScore(a,b);
+ const at=duplicateNormalize(Array.isArray(a.ingredients)?a.ingredients.join(" "):a.ingredients||"");
+ const bt=duplicateNormalize(Array.isArray(b.ingredients)?b.ingredients.join(" "):b.ingredients||"");
+ if(at.length<3||bt.length<3)return false;
+ return score.title>=.84&&score.ingredients>=.62&&(score.steps>=.18||score.ingredients>=.78);
+}
+function photoRecipeQuality(r){
+ const ingredients=Array.isArray(r.ingredients)?r.ingredients.length:0;
+ const steps=Array.isArray(r.steps)?r.steps.length:0;
+ const detail=[r.servings,r.time,r.temperature,r.difficulty,r.category,r.notes].filter(Boolean).length;
+ return ingredients*4+steps*3+detail*2+String(r.title||"").length/40;
+}
 async function importBatchSelected(){
- const all=await batchAll(),chosen=[];for(const x of all.filter(a=>a.status==="done")){const recipes=Array.isArray(x.recipes)?x.recipes:(x.recipe?[{...x.recipe,selected:x.selected!==false}]:[]);for(let i=0;i<recipes.length;i++)if(recipes[i].selected===true||(!Object.prototype.hasOwnProperty.call(recipes[i],"selected")&&x.selected===true))chosen.push({job:x,recipe:recipes[i],index:i})}
+ const all=await batchAll(),chosen=[];
+ for(const x of all.filter(a=>a.status==="done")){
+  const recipes=Array.isArray(x.recipes)?x.recipes:(x.recipe?[{...x.recipe,selected:x.selected!==false}]:[]);
+  for(let i=0;i<recipes.length;i++)if(recipes[i].selected===true||(!Object.prototype.hasOwnProperty.call(recipes[i],"selected")&&x.selected===true))chosen.push({job:x,recipe:recipes[i],index:i});
+ }
  if(!chosen.length){toast("Aucune recette cochée à importer. Cochez les recettes à ajouter, puis réessayez.");return}
- if(!confirmNoDuplicates(chosen.map(x=>x.recipe),"l’importation des photos"))return;
+ // Regroupe uniquement les extractions provenant de photos différentes et dont le titre ET le contenu concordent fortement.
+ // Plusieurs recettes détectées sur une même photo restent toujours indépendantes.
+ const groups=[];
+ for(const item of chosen){
+  let group=groups.find(g=>!g.jobIds.has(item.job.id)&&photoRecipeIdentityMatch(item.recipe,g.recipe));
+  if(!group){group={recipe:item.recipe,items:[],jobIds:new Set()};groups.push(group)}
+  group.items.push(item);group.jobIds.add(item.job.id);
+  if(photoRecipeQuality(item.recipe)>photoRecipeQuality(group.recipe))group.recipe=item.recipe;
+ }
+ if(!confirmNoDuplicates(groups.map(g=>g.recipe),"l’importation des photos"))return;
  const now=Date.now(),before=db.recipes.length;
- try{for(let i=0;i<chosen.length;i++){const {job,recipe}=chosen[i],photo=await blobToDataUrl(job.blob),rec=buildRecipeRecord(recipe,now+i,photo,[]);await prepareRecipePhotos(rec);db.recipes.push(rec)}
+ try{
+  for(let i=0;i<groups.length;i++){
+   const group=groups[i],photoByJob=new Map();
+   for(const item of group.items)if(!photoByJob.has(item.job.id))photoByJob.set(item.job.id,await blobToDataUrl(item.job.blob));
+   const photos=[...photoByJob.values()].filter(Boolean);
+   const rec=buildRecipeRecord(group.recipe,now+i,photos[0]||"",[],photos.slice(1,6));
+   await prepareRecipePhotos(rec);db.recipes.push(rec);
+  }
   if(!save()){db.recipes.splice(before);return}
-  const importedByJob=new Map();for(const item of chosen){if(!importedByJob.has(item.job.id))importedByJob.set(item.job.id,new Set());importedByJob.get(item.job.id).add(item.index)}
-  for(const job of all.filter(a=>a.status==="done")){const recipes=Array.isArray(job.recipes)?job.recipes:(job.recipe?[{...job.recipe,selected:job.selected!==false}]:[]),indexes=importedByJob.get(job.id);if(!indexes?.size)continue;const remaining=recipes.filter((r,i)=>!indexes.has(i)).map(r=>({...r,selected:false}));if(remaining.length){job.recipes=remaining;job.recipe=null;job.selected=false;await batchPut(job)}else await batchDelete(job.id)}
-  batchPage=0;await renderBatch();render();toast(`${chosen.length} fiche(s) importée(s). Les recettes non cochées restent dans la file pour un prochain import.`)
- }catch(e){db.recipes.splice(before);save();toast(e.message||"L'importation a échoué. Les recettes restent dans la file.")}
+  const importedByJob=new Map();
+  for(const item of chosen){if(!importedByJob.has(item.job.id))importedByJob.set(item.job.id,new Set());importedByJob.get(item.job.id).add(item.index)}
+  for(const job of all.filter(a=>a.status==="done")){
+   const recipes=Array.isArray(job.recipes)?job.recipes:(job.recipe?[{...job.recipe,selected:job.selected!==false}]:[]),indexes=importedByJob.get(job.id);
+   if(!indexes?.size)continue;
+   const remaining=recipes.filter((r,i)=>!indexes.has(i)).map(r=>({...r,selected:false}));
+   if(remaining.length){job.recipes=remaining;job.recipe=null;job.selected=false;await batchPut(job)}else await batchDelete(job.id);
+  }
+  batchPage=0;await renderBatch();render();
+  const grouped=chosen.length-groups.length;
+  toast(`${groups.length} fiche(s) créée(s) ; ${grouped} photo(s) supplémentaire(s) regroupée(s) dans les galeries.`);
+ }catch(e){db.recipes.splice(before);save();toast(e.message||"L’importation a échoué. Les recettes restent dans la file.")}
 }
 async function clearBatchQueue(){if(!confirm("Vider toute la file d'importation ? Les résultats non importés seront perdus."))return;for(const x of await batchAll())await batchDelete(x.id);await renderBatch()}
 
