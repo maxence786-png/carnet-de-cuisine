@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V9.8</title>
+<title>Carnet de Cuisine — V9.9</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -80,7 +80,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.8</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V9.9</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -140,7 +140,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
   <div class="empty hidden" id="documentsEmpty"><div class="big">📚</div><h3>Aucun document enregistré</h3><p>Les PDF seront ajoutés ici après leur analyse.</p></div>
  </section>
 </main>
-<footer><span>✳ Carnet de Cuisine V9.8</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V9.9</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -229,7 +229,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <div class="formactions"><button type="button" class="btn line" data-close="bulkModal">Annuler</button><button type="button" class="btn primary" id="bulkImportBtn">Valider et importer les recettes sélectionnées</button></div>
  </section></div>
 <div class="modalbg hidden" id="batchModal"><section class="modal pad" style="max-width:780px">
- <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.8</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
+ <div class="modalhead"><div><p class="kicker">IMPORTATION EN MASSE · V9.9</p><h2>Importer des photos de recettes</h2><p class="subtle">Sélectionnez plusieurs photos, lancez l'analyse et continuez à utiliser le carnet pendant le traitement.</p></div><button class="close" data-close="batchModal">×</button></div>
  <div class="importbox"><label class="field">Sélectionner les photos (plusieurs centaines possibles)<input type="file" id="batchFiles" accept="image/*" multiple></label><p class="subtle">Les photos sont conservées localement dans la file d'attente. Une photo est analysée à la fois pour limiter les erreurs et les quotas.</p><div class="media-actions"><button type="button" class="btn primary" id="batchStart">Lancer / reprendre l'analyse</button><button type="button" class="btn line" id="batchPause">Mettre en pause</button></div></div>
  <div class="ocr-status" id="batchStatus" role="status">Aucune photo dans la file.</div>
  <div class="batch-progress"><div id="batchProgressBar"></div></div>
@@ -249,7 +249,8 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 <div class="modalbg hidden" id="aiSettingsModal"><section class="modal pad" style="max-width:540px">
  <div class="modalhead"><div><p class="kicker">CONFIGURATION PERSONNELLE</p><h2>Intelligence artificielle</h2></div><button class="close" data-close="aiSettingsModal">×</button></div>
  <p class="backuptext">Ajoutez votre clé API Gemini pour activer l’analyse des textes, photos et captures vidéo. La clé est conservée uniquement dans le stockage local de ce navigateur et n’est pas incluse dans les sauvegardes de recettes.</p>
- <label class="field full">Clé API Gemini
+ <div class="importbox full" style="margin:12px 0"><strong>🔐 Protection locale des clés IA</strong><p>Définissez un mot de passe pour chiffrer votre clé Gemini sur cet appareil. Après verrouillage ou rechargement de l’application, vous devrez la déverrouiller pour utiliser l’IA.</p><label class="field">Mot de passe de protection<input id="geminiVaultPassword" type="password" autocomplete="new-password" placeholder="8 caractères minimum"></label><div class="media-actions"><button type="button" class="btn primary small" id="protectGemini">Activer / modifier le mot de passe</button><button type="button" class="btn soft small" id="unlockGemini">Déverrouiller</button><button type="button" class="btn line small" id="lockGemini">Verrouiller</button></div><div class="subtle" id="vaultState">La protection locale n’est pas encore activée.</div></div>
+  <label class="field full">Clé API Gemini
   <div style="display:flex;gap:8px;align-items:center"><input id="geminiApiKey" type="password" autocomplete="off" placeholder="Collez votre clé API Gemini" style="flex:1;min-width:0"><button type="button" class="btn line small" id="toggleApiKey">Afficher</button></div>
  </label>
  <label class="field full">Modèle
@@ -260,7 +261,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  </label>
  <div class="media-actions" style="margin-top:12px"><button type="button" class="btn primary" id="testGemini">Tester la connexion</button><button type="button" class="btn line" id="saveGemini">Enregistrer</button><button type="button" class="btn danger small" id="deleteGemini">Supprimer la clé</button></div>
  <div class="ocr-status hidden" id="geminiSettingsStatus" role="status"></div>
- <p class="backuptext" style="margin-top:12px"><b>Important :</b> une clé utilisée dans un navigateur n’est pas totalement secrète. Ne publiez pas votre clé et ne la partagez pas. Le niveau gratuit de Google est soumis à des quotas et conditions qui peuvent évoluer.</p>
+ <p class="backuptext" style="margin-top:12px"><b>Limite de sécurité :</b> le chiffrement protège la clé lorsqu’elle est stockée, mais le navigateur doit la déchiffrer en mémoire pour appeler Gemini. Ce n’est donc pas une protection absolue contre un appareil compromis. Le mot de passe est irrécupérable en cas d’oubli : conservez-le en lieu sûr.</p><p class="backuptext">Muse de Meta est utilisé depuis son interface externe : aucune clé API Muse n’est nécessaire dans Carnet de Cuisine. Le PDF et les images récupérés sont ensuite importés ici.</p>
  <p class="backuptext">Créer une clé : <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio — API keys ↗</a></p>
  </section></div>
 
@@ -711,20 +712,66 @@ function showAIReport(data){
 
 const GEMINI_KEY_STORAGE="carnetCuisine_gemini_key_v1";
 const GEMINI_MODEL_STORAGE="carnetCuisine_gemini_model_v1";
-function getGeminiKey(){return localStorage.getItem(GEMINI_KEY_STORAGE)||""}
+const GEMINI_VAULT_STORAGE="carnetCuisine_gemini_vault_v1";
+let unlockedGeminiKey="",geminiCryptoKey=null;
+function getGeminiKey(){return unlockedGeminiKey||localStorage.getItem(GEMINI_KEY_STORAGE)||""}
+function bytesToB64(bytes){let s="";new Uint8Array(bytes).forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function b64ToBytes(value){return Uint8Array.from(atob(value),c=>c.charCodeAt(0))}
+async function deriveVaultKey(password,salt){const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encryptVaultValue(value,key){const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(value));return {v:1,iv:bytesToB64(iv),data:bytesToB64(data)}}
+async function decryptVaultValue(record,key){const data=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBytes(record.iv)},key,b64ToBytes(record.data));return new TextDecoder().decode(data)}
+function updateVaultState(message){const el=$("vaultState");if(el)el.textContent=message}
+async function protectGeminiVault(){
+ const password=$("geminiVaultPassword").value;
+ if(password.length<8){settingsStatus("Choisissez un mot de passe d’au moins 8 caractères.",true);return}
+ if(!crypto?.subtle){settingsStatus("Le chiffrement sécurisé n’est pas disponible sur ce navigateur.",true);return}
+ try{
+  const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveVaultKey(password,salt);
+  const current=getGeminiKey(),encrypted=await encryptVaultValue(current,key);
+  encrypted.salt=bytesToB64(salt);
+  localStorage.setItem(GEMINI_VAULT_STORAGE,JSON.stringify(encrypted));
+  localStorage.removeItem(GEMINI_KEY_STORAGE);
+  unlockedGeminiKey=current;geminiCryptoKey=key;$("geminiApiKey").value=current;
+  $("geminiVaultPassword").value="";
+  updateVaultState("Protection activée. La clé est chiffrée sur cet appareil et actuellement déverrouillée.");
+  settingsStatus("Protection activée. Pensez à conserver votre mot de passe en lieu sûr.");
+ }catch(e){settingsStatus("Impossible d’activer le chiffrement : "+(e.message||"erreur inconnue"),true)}
+}
+async function unlockGeminiVault(){
+ const password=$("geminiVaultPassword").value,raw=localStorage.getItem(GEMINI_VAULT_STORAGE);
+ if(!raw){settingsStatus("Aucune protection n’est configurée. Activez d’abord un mot de passe.",true);return}
+ if(!password){settingsStatus("Saisissez votre mot de passe.",true);return}
+ try{
+  const record=JSON.parse(raw),key=await deriveVaultKey(password,b64ToBytes(record.salt));
+  const value=await decryptVaultValue(record,key);
+  geminiCryptoKey=key;unlockedGeminiKey=value;$("geminiApiKey").value=value;$("geminiVaultPassword").value="";
+  updateVaultState("Clé déverrouillée en mémoire. Elle sera reverrouillée au rechargement ou avec le bouton Verrouiller.");
+  settingsStatus("Clé Gemini déverrouillée.");
+ }catch(e){geminiCryptoKey=null;unlockedGeminiKey="";settingsStatus("Mot de passe incorrect ou données chiffrées illisibles.",true)}
+}
+function lockGeminiVault(){
+ unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";$("geminiVaultPassword").value="";
+ updateVaultState("Clé verrouillée. Saisissez le mot de passe pour la déverrouiller.");
+ settingsStatus("Clé verrouillée en mémoire.");
+}
 function getGeminiModel(){return localStorage.getItem(GEMINI_MODEL_STORAGE)||"gemini-3.8-flash"}
 function settingsStatus(message,error=false){
  const el=$("geminiSettingsStatus");el.textContent=message;el.classList.remove("hidden");el.classList.toggle("error",error);
 }
 function openAISettings(){
- $("geminiApiKey").value=getGeminiKey();
- $("geminiModel").value=getGeminiModel();
+ const encrypted=!!localStorage.getItem(GEMINI_VAULT_STORAGE);
+ $("geminiApiKey").value=getGeminiKey();$("geminiModel").value=getGeminiModel();
  $("geminiSettingsStatus").classList.add("hidden");
+ updateVaultState(encrypted?(geminiCryptoKey?"Clé déverrouillée en mémoire.":"Clé protégée : déverrouillez-la avec votre mot de passe."):"Protection non activée. Vous pouvez continuer sans mot de passe ou activer le chiffrement.");
  open("aiSettingsModal");
 }
-function saveGeminiSettings(){
- const key=$("geminiApiKey").value.trim();
- if(key)localStorage.setItem(GEMINI_KEY_STORAGE,key);
+async function saveGeminiSettings(){
+ const key=$("geminiApiKey").value.trim(),encrypted=!!localStorage.getItem(GEMINI_VAULT_STORAGE);
+ if(encrypted){
+  if(!geminiCryptoKey){settingsStatus("Déverrouillez d’abord la clé avant de la modifier.",true);return}
+  try{const record=JSON.parse(localStorage.getItem(GEMINI_VAULT_STORAGE));const updated=await encryptVaultValue(key,geminiCryptoKey);updated.salt=record.salt;localStorage.setItem(GEMINI_VAULT_STORAGE,JSON.stringify(updated));unlockedGeminiKey=key}
+  catch(e){settingsStatus("Impossible d’enregistrer la clé chiffrée.",true);return}
+ }else if(key)localStorage.setItem(GEMINI_KEY_STORAGE,key);
  else localStorage.removeItem(GEMINI_KEY_STORAGE);
  localStorage.setItem(GEMINI_MODEL_STORAGE,$("geminiModel").value);
  settingsStatus(key?"Configuration enregistrée sur cet appareil.":"Modèle enregistré. Ajoutez une clé API pour lancer l’analyse.");
@@ -1198,7 +1245,7 @@ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset
 ["addHero","addFirst","addRecipes"].forEach(id=>$(id).onclick=addForm);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));$("bulkImportBtn").onclick=importBulkRecipes;$("viewerClose").onclick=closePhotoViewer;$("viewerPrev").onclick=()=>stepPhoto(-1);$("viewerNext").onclick=()=>stepPhoto(1);$("photoViewer").onclick=e=>{if(e.target.id==="photoViewer")closePhotoViewer()};let touchStartX=null;$("photoViewer").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0]?.screenX??null},{passive:true});$("photoViewer").addEventListener("touchend",e=>{if(touchStartX===null)return;const dx=(e.changedTouches[0]?.screenX??touchStartX)-touchStartX;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1);touchStartX=null},{passive:true});document.addEventListener("keydown",e=>{if($("photoViewer").classList.contains("hidden"))return;if(e.key==="Escape")closePhotoViewer();if(e.key==="ArrowLeft")stepPhoto(-1);if(e.key==="ArrowRight")stepPhoto(1)});document.querySelectorAll(".modalbg").forEach(m=>m.onclick=e=>{if(e.target===m)close(m.id)});
 $("batchOpen").onclick=async()=>{open("batchModal");await renderBatch()};$("batchFiles").onchange=async e=>{try{await addBatchFiles(Array.from(e.target.files||[]))}catch(err){toast(err.message||"Impossible de préparer ces photos.")}e.target.value=""};$("pdfBatchFiles").onchange=async e=>{try{await addPdfBatchFiles(Array.from(e.target.files||[]))}catch(err){toast(err.message||"Impossible d'ajouter les PDF.")}e.target.value=""};$("pdfBatchStart").onclick=runPdfBatch;$("pdfBatchPause").onclick=()=>{pdfBatchPauseRequested=true;toast("Pause PDF demandée. Le document en cours sera terminé avant l'arrêt.")};$("pdfBatchImport").onclick=importPdfBatchSelected;$("pdfBatchClear").onclick=clearPdfBatch;$("pdfBatchRetry").onclick=retryPdfBatchErrors;$("pdfBatchSelectAll").onclick=async()=>{for(const x of await pdfBatchAll())if(x.status==="done"){(x.recipes||[]).forEach(r=>r.selected=true);await pdfBatchPut(x)}await renderPdfBatch()};$("batchStart").onclick=runBatch;$("batchPause").onclick=()=>{batchPauseRequested=true;toast("Pause demandée. La photo en cours sera terminée avant l'arrêt.")};$("batchImport").onclick=importBatchSelected;$("batchClear").onclick=clearBatchQueue;$("batchSelectAll").onclick=async()=>{for(const x of await batchAll())if(x.status==="done"){x.selected=true;if(Array.isArray(x.recipes))x.recipes.forEach(r=>r.selected=true);await batchPut(x)}await renderBatch()};$("batchRetryErrors").onclick=async()=>{for(const x of await batchAll())if(x.status==="error"){x.status="pending";x.error="";await batchPut(x)}await renderBatch()};
-$("auditPdfs").onclick=auditAllStoredPdfs;$("recipeForm").onsubmit=submitRecipe;$("parseText").onclick=parsePasted;$("analyzeUrl").onclick=analyzeUrl;
+$("openMuse").onclick=()=>{const u=validHttpUrl("https://www.meta.ai/");window.open(u,"_blank","noopener")};$("copyMusePrompt").onclick=async()=>{const prompt="Analyse cette recette vidéo Instagram avec fidélité. N’invente aucune quantité ni étape. Produis une fiche recette complète en français avec : titre, ingrédients et quantités exactes, étapes détaillées dans l’ordre, temps de préparation/cuisson, température, portions, matériel, astuces et points incertains explicitement signalés. Si une information n’est pas visible ou audible, indique « non précisé ». Ajoute une image représentative du plat terminé si possible. Exporte la fiche en PDF.";try{await navigator.clipboard.writeText(prompt);toast("Consignes Muse copiées. Collez-les dans Muse.")}catch(e){$("pasteText").value=prompt;toast("Consignes ajoutées au champ texte : copiez-les pour Muse.")}};$("museInstagramUrl").onchange=()=>{const u=validHttpUrl($("museInstagramUrl").value);if(u){$("url").value=u;toast("Lien Instagram ajouté à la source de la recette.")}};$("auditPdfs").onclick=auditAllStoredPdfs;$("recipeForm").onsubmit=submitRecipe;$("parseText").onclick=parsePasted;$("analyzeUrl").onclick=analyzeUrl;
 $("recipeDocument").onchange=analyzeRecipeDocument;renderPdfBatch().catch(()=>{});
 $("mediaImages").onchange=async e=>{for(let f of Array.from(e.target.files||[]))await addMediaFile(f);e.target.value=""};
 $("mediaVideo").onchange=e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);$("videoPreview").src=url;$("videoTools").classList.remove("hidden");$("videoPreview").onloadedmetadata=()=>{$("videoTime").max=Math.max(0,$("videoPreview").duration||0);$("videoTime").value=0};};
@@ -1212,7 +1259,7 @@ $("pdfViewerClose").onclick=closePdfViewer;$("pdfViewerClose2").onclick=closePdf
 $("quickForm").onsubmit=e=>{e.preventDefault();let n=$("quickInput").value.trim();if(n){db.shopping.push({id:uid(),name:n,checked:false});$("quickInput").value="";save();render()}};
 $("clearChecked").onclick=()=>{db.shopping=db.shopping.filter(x=>!x.checked);save();render();toast("Articles cochés supprimés.")};
 $("planToShop").onclick=planShopping;$("savePlan").onclick=()=>{let id=$("planRecipe").value;if(!id){toast("Choisissez une recette.");return}db.plan[planTarget]=id;save();close("planModal");render();toast("Repas ajouté au menu.")};
-$("aiSettingsOpen").onclick=openAISettings;$("toggleApiKey").onclick=()=>{const f=$("geminiApiKey");f.type=f.type==="password"?"text":"password";$("toggleApiKey").textContent=f.type==="password"?"Afficher":"Masquer"};$("saveGemini").onclick=saveGeminiSettings;$("testGemini").onclick=testGeminiConnection;$("deleteGemini").onclick=()=>{localStorage.removeItem(GEMINI_KEY_STORAGE);$("geminiApiKey").value="";settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
+$("aiSettingsOpen").onclick=openAISettings;$("protectGemini").onclick=protectGeminiVault;$("unlockGemini").onclick=unlockGeminiVault;$("lockGemini").onclick=lockGeminiVault;$("toggleApiKey").onclick=()=>{const f=$("geminiApiKey");f.type=f.type==="password"?"text":"password";$("toggleApiKey").textContent=f.type==="password"?"Afficher":"Masquer"};$("saveGemini").onclick=saveGeminiSettings;$("testGemini").onclick=testGeminiConnection;$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
 }
 document.addEventListener("DOMContentLoaded",async()=>{await setup();handleIncomingShare();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});});
 </script>
