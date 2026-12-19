@@ -1082,14 +1082,35 @@ async function importBatchSelected(){
  }catch(e){db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}save();toast(e.message||"L'importation a échoué. Les recettes restent dans la file.")}
 }
 async function clearBatchQueue(){
- if(!confirm("Vider toute la file d'importation ? Les photos et résultats non importés de cette file seront supprimés. Les recettes déjà enregistrées dans le carnet ne seront pas touchées."))return;
+ const button=$("batchClear");
+ const message=batchRunning
+  ?"Une analyse est en cours. Vider la file maintenant ? La photo en cours sera ignorée à son retour. Les recettes déjà enregistrées ne seront pas touchées."
+  :"Vider toute la file d'importation ? Les photos et résultats non importés seront supprimés. Les recettes déjà enregistrées ne seront pas touchées.";
+ if(!window.confirm(message))return;
  batchQueueEpoch++;batchPauseRequested=true;
+ if(button){button.disabled=true;button.textContent="Vidage…"}
+ let d=null;
  try{
-  const d=await openBatchDB();
-  await new Promise((resolve,reject)=>{const tx=d.transaction(BATCH_STORE,"readwrite");tx.objectStore(BATCH_STORE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("La suppression de la file a échoué."));tx.onabort=()=>reject(tx.error||new Error("La suppression de la file a été interrompue."))});
-  d.close();batchPage=0;await renderBatch();
+  d=await openBatchDB();
+  await new Promise((resolve,reject)=>{
+   let tx;
+   try{tx=d.transaction(BATCH_STORE,"readwrite");tx.objectStore(BATCH_STORE).clear()}
+   catch(e){reject(e);return}
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error("La suppression de la file a échoué."));
+   tx.onabort=()=>reject(tx.error||new Error("La suppression de la file a été interrompue."));
+  });
+  batchPage=0;
+  await renderBatch();
   toast(batchRunning?"File vidée. L'analyse en cours sera ignorée à son retour.":"File d'importation vidée.");
- }catch(e){toast(e.message||"Impossible de vider la file d'importation.");}
+ }catch(e){
+  console.error("Vidage de la file photo impossible",e);
+  toast(e.message||"Impossible de vider la file. Fermez puis rouvrez l'importation et réessayez.");
+  try{await renderBatch()}catch(_){}
+ }finally{
+  if(d)try{d.close()}catch(_){}
+  if(button){button.disabled=false;button.textContent="Vider la file"}
+ }
 }
 
 async function addPdfBatchFiles(files){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`));let added=0;for(const f of files){if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf")))continue;if(f.size>15*1024*1024){toast(`${f.name} ignoré : limite de 15 Mo par PDF.`);continue}const sig=`${f.name}|${f.size}|${f.lastModified}`;if(seen.has(sig))continue;await pdfBatchPut({id:uid(),name:f.name,size:f.size,lastModified:f.lastModified,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add(sig);added++}await renderPdfBatch();toast(`${added} PDF ajouté(s) à la file.`)}
