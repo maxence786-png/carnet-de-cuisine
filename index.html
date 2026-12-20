@@ -80,7 +80,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V11.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V11.1</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -301,7 +301,7 @@ const $=id=>document.getElementById(id);
 const DOC_DB_NAME="carnetCuisineDocuments",DOC_STORE="documents",DOC_DB_VERSION=1;
 const PHOTO_DB_NAME="carnetCuisinePhotos",PHOTO_STORE="photos",PHOTO_DB_VERSION=1,PHOTO_REF="idbphoto:";
 const photoIdsByDataUrl=new Map();
-const BATCH_DB="carnetCuisineBatch",BATCH_STORE="jobs";let batchRunning=false,batchPauseRequested=false,batchQueueEpoch=0,batchPreviewUrls=[],batchPage=0;const batchPageSize=30;
+const BATCH_DB="carnetCuisineBatch",BATCH_STORE="jobs";let batchRunning=false,batchPauseRequested=false,batchImportBusy=false,batchQueueEpoch=0,batchPreviewUrls=[],batchPage=0;const batchPageSize=30;
 const PDF_BATCH_DB="carnetCuisinePdfBatch",PDF_BATCH_STORE="jobs";let pdfBatchRunning=false,pdfBatchPauseRequested=false;
 function openPdfBatchDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(PDF_BATCH_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(PDF_BATCH_STORE))req.result.createObjectStore(PDF_BATCH_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function pdfBatchAll(){const d=await openPdfBatchDB();return new Promise((resolve,reject)=>{const q=d.transaction(PDF_BATCH_STORE,"readonly").objectStore(PDF_BATCH_STORE).getAll();q.onsuccess=()=>{d.close();resolve(q.result||[])};q.onerror=()=>{d.close();reject(q.error)}})}
@@ -335,7 +335,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const lines=s=>s.split(/\r?\n/).map(x=>x.trim().replace(/^[-•*]\s*/,"").replace(/^\d+[\).]\s*/,"")).filter(Boolean);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(serializedDatabase()));$("status").textContent="Enregistré sur cet appareil";return true}catch(e){console.error("Échec de sauvegarde du carnet",e);toast("Sauvegarde impossible : vérifiez l’espace de stockage de votre navigateur. Vos données affichées ne sont pas confirmées comme sauvegardées.");return false}}
-async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{}};let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string")return value;if(value.startsWith(PHOTO_REF)){const id=value.slice(PHOTO_REF.length),data=await getPhotoDataUrl(id);if(data){photoIdsByDataUrl.set(data,id);return data}return value}if(value.startsWith("data:image/")){const id=await storePhotoDataUrl(value);migrated=true;return value}return value};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{}}}catch(_){db={recipes:[],shopping:[],plan:{}}}toast("Certaines photos n’ont pas pu être chargées. Ne supprimez pas les données du navigateur.")}}
+async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{}};let migrated=false;const tasks=[];for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string")return value;if(value.startsWith(PHOTO_REF)){const id=value.slice(PHOTO_REF.length),data=await getPhotoDataUrl(id);if(data)photoIdsByDataUrl.set(data,id);return data||value}if(value.startsWith("data:image/")){const id=await storePhotoDataUrl(value);migrated=true;return value}return value};tasks.push((async()=>{r.image=await restore(r.image);if(Array.isArray(r.gallery))r.gallery=await Promise.all(r.gallery.map(restore))})())}const chunk=8;for(let i=0;i<tasks.length;i+=chunk)await Promise.all(tasks.slice(i,i+chunk));if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{}}}catch(_){db={recipes:[],shopping:[],plan:{}}}toast("Certaines photos n’ont pas pu être chargées. Ne supprimez pas les données du navigateur.")}}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(view+"View").classList.remove("hidden");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));render();if(view==="documents")renderDocumentLibrary();if(view==="audit")refreshDuplicateDeleteButton()}
 function open(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden"}
@@ -940,7 +940,7 @@ function duplicateNormalize(value){return String(value||"").toLocaleLowerCase("f
 function duplicateDice(a,b){const A=new Set(a),B=new Set(b);if(!A.size||!B.size)return 0;let n=0;for(const x of A)if(B.has(x))n++;return 2*n/(A.size+B.size)}
 function recipeDuplicateScore(a,b){const title=duplicateDice(duplicateNormalize(a.title),duplicateNormalize(b.title));const ai=Array.isArray(a.ingredients)?a.ingredients.join(" "):a.ingredients||"",bi=Array.isArray(b.ingredients)?b.ingredients.join(" "):b.ingredients||"";const ing=duplicateDice(duplicateNormalize(ai),duplicateNormalize(bi));const ast=Array.isArray(a.steps)?a.steps.join(" "):a.steps||"",bst=Array.isArray(b.steps)?b.steps.join(" "):b.steps||"";const steps=duplicateDice(duplicateNormalize(ast),duplicateNormalize(bst));return {score:title*.58+ing*.32+steps*.10,title,ingredients:ing,steps}}
 function findRecipeDuplicate(candidate,excludeId=null){let best=null;for(const existing of db.recipes){if(existing.id===excludeId)continue;const s=recipeDuplicateScore(candidate,existing);const strongTitle=s.title>=.88&&(s.ingredients>=.28||!Array.isArray(candidate.ingredients)||!candidate.ingredients.length);const combined=s.score>=.73&&s.title>=.58;if(strongTitle||combined){if(!best||s.score>best.score)best={recipe:existing,...s}}}return best}
-function confirmNoDuplicates(candidates,label="importation"){const matches=candidates.map((r,i)=>({candidate:r,match:findRecipeDuplicate(r)||candidates.slice(0,i).map(other=>({recipe:other,...recipeDuplicateScore(r,other)})).find(m=>m.title>=.88&&(m.ingredients>=.28||!Array.isArray(r.ingredients)||!r.ingredients.length)||m.score>=.73&&m.title>=.58)})).filter(x=>x.match);if(!matches.length)return true;const detail=matches.slice(0,5).map(x=>`• « ${x.candidate.title} » ressemble à « ${x.match.recipe.title} »`).join("\n");const extra=matches.length>5?`\n… et ${matches.length-5} autre(s).`:"";return confirm(`${matches.length} doublon(s) probable(s) détecté(s) avant ${label}.\n\n${detail}${extra}\n\nAnnuler pour éviter les doublons, ou OK pour importer quand même les recettes sélectionnées.`)}
+function confirmNoDuplicates(candidates,label="importation"){if(candidates.length>30){const norm=v=>duplicateNormalize(v||"").join(" "),known=new Set(db.recipes.map(r=>norm(r.title)).filter(Boolean)),seen=new Set(),matches=[];for(const r of candidates){const key=norm(r.title);if(!key)continue;if(known.has(key)||seen.has(key))matches.push({candidate:r,title:r.title});seen.add(key)}if(!matches.length)return true;const detail=matches.slice(0,5).map(x=>`• « ${x.candidate.title} » possède un titre déjà présent`).join("\n"),extra=matches.length>5?`\n… et ${matches.length-5} autre(s).`:"";return confirm(`${matches.length} doublon(s) de titre possible(s) détecté(s) avant ${label}.\n\n${detail}${extra}\n\nPour préserver la fluidité sur les gros lots, la comparaison détaillée est limitée aux petits imports. Continuer quand même ?`)}const matches=candidates.map((r,i)=>({candidate:r,match:findRecipeDuplicate(r)||candidates.slice(0,i).map(other=>({recipe:other,...recipeDuplicateScore(r,other)})).find(m=>m.title>=.88&&(m.ingredients>=.28||!Array.isArray(r.ingredients)||!r.ingredients.length)||m.score>=.73&&m.title>=.58)})).filter(x=>x.match);if(!matches.length)return true;const detail=matches.slice(0,5).map(x=>`• « ${x.candidate.title} » ressemble à « ${x.match.recipe.title} »`).join("\n");const extra=matches.length>5?`\n… et ${matches.length-5} autre(s).`:"";return confirm(`${matches.length} doublon(s) probable(s) détecté(s) avant ${label}.\n\n${detail}${extra}\n\nAnnuler pour éviter les doublons, ou OK pour importer quand même les recettes sélectionnées.`)}
 function buildRecipeRecord(r,created,photo="",documentIds=[],gallery=[]){
  const category=CATS.includes(r.category)?r.category:guessCategory((r.category||"")+" "+r.title)||"Autres",categories=[...new Set([category,...(Array.isArray(r.categories)?r.categories.filter(c=>CATS.includes(c)):[])])],n=String(r.servings||"").match(/\d+/);
  const sourcePages=normalizeTextList(r.sourcePages).length?"Pages du document source : "+normalizeTextList(r.sourcePages).join(", "):"";
@@ -975,7 +975,7 @@ async function renderBatch(){
  $("batchResults").querySelectorAll("[data-batch-edit]").forEach(b=>b.onclick=async()=>{const x=all.find(a=>a.id===b.dataset.batchEdit),i=Number(b.dataset.recipeIndex);if(x){const recipes=Array.isArray(x.recipes)?x.recipes:[x.recipe];const v=prompt("Titre de la recette",recipes[i]?.title||"");if(v!==null&&v.trim()){recipes[i].title=v.trim();x.recipes=recipes;await batchPut(x);renderBatch()}}});
 }
 async function runBatch(){
- if(batchRunning)return;if(!getGeminiKey()){toast("Configurez d'abord votre clé Gemini.");return}batchRunning=true;batchPauseRequested=false;
+ if(batchRunning||batchImportBusy)return;if(!getGeminiKey()){toast("Configurez d'abord votre clé Gemini.");return}batchRunning=true;batchPauseRequested=false;const importButton=$("batchImport");if(importButton){importButton.disabled=true;importButton.textContent="Attendre la fin de l’analyse"}
  for(const old of await batchAll())if(old.status==="processing"){old.status="pending";await batchPut(old)}await renderBatch();
  try{while(!batchPauseRequested){const all=await batchAll(),job=all.find(x=>x.status==="pending");if(!job)break;const jobEpoch=batchQueueEpoch;job.status="processing";await batchPut(job);await renderBatch();try{
   const sourceBlob=await batchGetBlob(job.id);if(!sourceBlob)throw new Error("Photo source introuvable dans la file. Ajoutez-la de nouveau.");const compressed=await compressBatchPhoto(sourceBlob),base64=await fileToBase64(compressed);const result=await geminiGenerate([{text:batchRecipePrompt()},{inline_data:{mime_type:"image/jpeg",data:base64}}],"gemini-3.1-flash-lite");
@@ -983,7 +983,7 @@ async function runBatch(){
   if(!job.recipes.length)throw new Error("Aucune recette identifiable sur cette photo.");job.status="done";job.selected=true;job.error="";
  }catch(e){job.status="error";job.error=e.message||"Erreur inconnue"}
  if(jobEpoch!==batchQueueEpoch)break;await batchPut(job);await renderBatch();if(job.status==="error"&&/429|quota/i.test(job.error)){job.status="pending";job.error="Quota atteint — à reprendre";await batchPut(job);batchPauseRequested=true;toast("Quota Gemini atteint. La file est sauvegardée ; reprenez plus tard.")}}
- }finally{batchRunning=false;await renderBatch()}
+ }finally{batchRunning=false;if(importButton){importButton.disabled=false;importButton.textContent="Importer les recettes validées"}await renderBatch()}
 }
 function photoRecipeIdentityMatch(a,b){
  const score=recipeDuplicateScore(a,b);
@@ -1022,30 +1022,35 @@ function mergeRecipeContinuation(existing,addition){
  if(addition.notes&&!String(existing.notes||"").includes(addition.notes))existing.notes=[existing.notes,addition.notes].filter(Boolean).join("\n");
 }
 async function importBatchSelected(){
+ if(batchImportBusy)return;
+ if(batchRunning){toast("Attendez la fin de la pause : l'analyse termine d'abord la photo en cours.");return}
+ batchImportBusy=true;
+ const importButton=$("batchImport");if(importButton){importButton.disabled=true;importButton.textContent="Préparation…"}
+ try{
  const all=await batchAll(),chosen=[];
  for(const x of all.filter(a=>a.status==="done")){
   const recipes=Array.isArray(x.recipes)?x.recipes:(x.recipe?[{...x.recipe,selected:x.selected!==false}]:[]);
   for(let i=0;i<recipes.length;i++)if(recipes[i].selected===true||(!Object.prototype.hasOwnProperty.call(recipes[i],"selected")&&x.selected===true))chosen.push({job:x,recipe:recipes[i],index:i});
  }
  if(!chosen.length){toast("Aucune recette cochée à importer. Cochez les recettes à ajouter, puis réessayez.");return}
- // Regroupe uniquement les extractions provenant de photos différentes et dont le titre ET le contenu concordent fortement.
- // Plusieurs recettes détectées sur une même photo restent toujours indépendantes.
- const groups=[];
+ const largeImport=chosen.length>30,groups=[];
  for(const item of chosen){
-  let group=groups.find(g=>!g.jobIds.has(item.job.id)&&photoRecipeIdentityMatch(item.recipe,g.recipe));
+  let group=largeImport?null:groups.find(g=>!g.jobIds.has(item.job.id)&&photoRecipeIdentityMatch(item.recipe,g.recipe));
   if(!group){group={recipe:item.recipe,items:[],jobIds:new Set()};groups.push(group)}
   group.items.push(item);group.jobIds.add(item.job.id);
   if(photoRecipeQuality(item.recipe)>photoRecipeQuality(group.recipe))group.recipe=item.recipe;
  }
- // Recherche aussi les recettes déjà importées lors d'une session précédente.
- // L'utilisateur confirme chaque rattachement avant de modifier une fiche existante.
- for(const group of groups){
-  const match=findExistingRecipeForContinuation(group.recipe);
-  if(match){
-   const details=group.items.length+" nouvelle(s) photo(s) · "+(group.recipe.ingredients||[]).length+" ingrédient(s) détecté(s) · "+(group.recipe.steps||[]).length+" étape(s) détectée(s)";
-   group.attachToExisting=confirm("Cette extraction ressemble fortement à une recette déjà présente dans votre carnet.\n\nNouvelle extraction : « "+(group.recipe.title||"Sans titre")+" »\nRecette existante : « "+match.recipe.title+" »\n\n"+details+"\n\nOK : rattacher les photos à la fiche existante et compléter ses ingrédients/étapes avec les informations nouvelles.\nAnnuler : conserver cette extraction comme une nouvelle recette indépendante.");
-   group.existingRecipe=group.attachToExisting?match.recipe:null;
+ if(!largeImport){
+  for(const group of groups){
+   const match=findExistingRecipeForContinuation(group.recipe);
+   if(match){
+    const details=group.items.length+" nouvelle(s) photo(s) · "+(group.recipe.ingredients||[]).length+" ingrédient(s) détecté(s) · "+(group.recipe.steps||[]).length+" étape(s) détectée(s)";
+    group.attachToExisting=confirm("Cette extraction ressemble fortement à une recette déjà présente dans votre carnet.\n\nNouvelle extraction : « "+(group.recipe.title||"Sans titre")+" »\nRecette existante : « "+match.recipe.title+" »\n\n"+details+"\n\nOK : rattacher les photos à la fiche existante et compléter ses ingrédients/étapes avec les informations nouvelles.\nAnnuler : conserver cette extraction comme une nouvelle recette indépendante.");
+    group.existingRecipe=group.attachToExisting?match.recipe:null;
+   }
   }
+ }else{
+  toast("Gros import : mode allégé activé pour éviter le blocage. Les rapprochements automatiques entre recettes sont désactivés pour ce lot.");
  }
  const newGroups=groups.filter(g=>!g.attachToExisting);
  if(!confirmNoDuplicates(newGroups.map(g=>g.recipe),"l’importation des nouvelles recettes"))return;
@@ -1067,6 +1072,7 @@ async function importBatchSelected(){
     const rec=buildRecipeRecord(group.recipe,now+i,photos[0]||"",[],photos.slice(1,6));
     await prepareRecipePhotos(rec);db.recipes.push(rec);
    }
+   if(i%2===1){if(importButton)importButton.textContent="Importation… "+(i+1)+"/"+groups.length;await new Promise(resolve=>setTimeout(resolve,0))}
   }
   if(!save()){db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}return}
   const importedByJob=new Map();
@@ -1081,6 +1087,7 @@ async function importBatchSelected(){
   const linked=groups.filter(g=>g.attachToExisting).length,created=groups.length-linked;
   toast(`${created} nouvelle(s) fiche(s) créée(s) · ${linked} fiche(s) existante(s) complétée(s) avec leurs photos et informations.`);
  }catch(e){db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}save();toast(e.message||"L'importation a échoué. Les recettes restent dans la file.")}
+ }finally{batchImportBusy=false;if(importButton){importButton.disabled=false;importButton.textContent="Importer les recettes validées"}}
 }
 async function clearBatchQueue(){
  const button=$("batchClear");
