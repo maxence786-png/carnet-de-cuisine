@@ -1054,7 +1054,7 @@ async function importBatchSelected(){
   }else toast("Gros import : mode allégé activé. Les rapprochements automatiques sont désactivés pour ce lot.");
   const newGroups=groups.filter(g=>!g.attachToExisting);
   if(!confirmNoDuplicates(newGroups.map(g=>g.recipe),"l’importation des nouvelles recettes"))return;
-  const now=Date.now(),before=db.recipes.length,changedRecipes=new Map(),addedPhotoData=new Map();
+  const now=Date.now(),before=db.recipes.length,changedRecipes=new Map(),addedPhotoData=new Map();let committed=false;
   try{
    for(let i=0;i<groups.length;i++){
     const group=groups[i],photoRefsByJob=new Map();
@@ -1094,11 +1094,11 @@ async function importBatchSelected(){
    const linked=groups.filter(g=>g.attachToExisting).length,created=groups.length-linked;
    toast(created+" nouvelle(s) fiche(s) créée(s) · "+linked+" fiche(s) existante(s) complétée(s).");
   }catch(e){
-   db.recipes.splice(before);
-   for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}
-   save();throw e;
+   if(!committed){db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}save();}
+   else console.error("Recettes enregistrées ; nettoyage de la file incomplet",e);
+   throw e;
   }
- }catch(e){toast(e.message||"L'importation a échoué. Les résultats restent dans la file.")}
+ }catch(e){toast(e.message||"L'importation a échoué. Vérifiez le carnet avant de relancer.")}
  finally{batchImportBusy=false;if(importButton){importButton.disabled=false;importButton.textContent="Importer les recettes validées"}if(status)status.textContent="Importation terminée ou interrompue. Vérifiez les résultats."}
 }
 async function clearBatchQueue(){
