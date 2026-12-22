@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V11.6.0</title>
+<title>Carnet de Cuisine — V11.8.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -298,7 +298,7 @@ const CAT_GROUPS={
 };
 const CATS=[...new Set(Object.values(CAT_GROUPS).flat())];
 const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],MEALS=["Midi","Soir"];
-let db={recipes:[],shopping:[],plan:{},pendingMuseRecipes:[]},active=null,planTarget=null,toastTimer=null;
+let db={recipes:[],shopping:[],plan:{},pendingMuseRecipes:[],museImportHistory:[]},active=null,planTarget=null,toastTimer=null;
 const $=id=>document.getElementById(id);
 const DOC_DB_NAME="carnetCuisineDocuments",DOC_STORE="documents",DOC_DB_VERSION=1;
 const PHOTO_DB_NAME="carnetCuisinePhotos",PHOTO_STORE="photos",PHOTO_DB_VERSION=1,PHOTO_REF="idbphoto:";
@@ -338,7 +338,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const lines=s=>s.split(/\r?\n/).map(x=>x.trim().replace(/^[-•*]\s*/,"").replace(/^\d+[\).]\s*/,"")).filter(Boolean);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(serializedDatabase()));$("status").textContent="Enregistré sur cet appareil";return true}catch(e){console.error("Échec de sauvegarde du carnet",e);toast("Sauvegarde impossible : vérifiez l’espace de stockage de votre navigateur. Vos données affichées ne sont pas confirmées comme sauvegardées.");return false}}
-async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[]};let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[]}}catch(_){db={recipes:[],shopping:[],plan:{},pendingMuseRecipes:[]}}toast("Certaines photos n’ont pas pu être chargées. Ne supprimez pas les données du navigateur.")}}
+async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]};let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]}}catch(_){db={recipes:[],shopping:[],plan:{},pendingMuseRecipes:[],museImportHistory:[]}}toast("Certaines photos n’ont pas pu être chargées. Ne supprimez pas les données du navigateur.")}}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(view+"View").classList.remove("hidden");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));render();if(view==="documents")renderDocumentLibrary();if(view==="audit")refreshDuplicateDeleteButton();if(view==="muse")renderMusePending()}
 function open(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden"}
@@ -1383,8 +1383,8 @@ function queueMuseRecipes(){
    item.importedAt=importedAt;item.importBatchId=batchId;fresh.push(item);
   });
   if(!fresh.length){museStatus("Aucune nouvelle fiche importée : "+duplicateCount+" doublon(s) ignoré(s). Aucune donnée n’a été modifiée.",false);return}
-  const old=pending.slice();db.pendingMuseRecipes=pending.concat(fresh);
-  if(!save()){db.pendingMuseRecipes=old;return}
+  const old=pending.slice(),oldHistory=(db.museImportHistory||[]).slice();db.pendingMuseRecipes=pending.concat(fresh);db.museImportHistory=oldHistory.concat([{id:batchId,source:"Muse",importedAt,received:fresh.length,duplicates:duplicateCount,pending:fresh.length,approved:0,rejected:0,titles:fresh.map(x=>x.title)}]).slice(-100);
+  if(!save()){db.pendingMuseRecipes=old;db.museImportHistory=oldHistory;return}
   $("museJsonInput").value="";$("museInboxUrl").value="";
   const incomplete=fresh.filter(x=>x.validationWarnings&&x.validationWarnings.length).length;
   museStatus("Lot "+batchId+" : "+fresh.length+" fiche(s) en attente · "+duplicateCount+" doublon(s) ignoré(s) · "+incomplete+" fiche(s) à compléter. Rien n’a été ajouté à la bibliothèque.",false);
@@ -1417,15 +1417,15 @@ async function approveMuseRecipe(id){
  if(!confirm("Ajouter « "+recipe.title+" » à Mes recettes ? Tu confirmes avoir relu les ingrédients et les étapes ?"))return;
  if(!confirmNoDuplicates([recipe],"l’ajout de cette recette depuis Muse"))return;
  const previousRecipes=db.recipes.slice(),previousPending=db.pendingMuseRecipes.slice();
- db.recipes.push(recipe);db.pendingMuseRecipes=db.pendingMuseRecipes.filter(x=>x.id!==id);
- if(!save()){db.recipes=previousRecipes;db.pendingMuseRecipes=previousPending;return}
+ db.recipes.push(recipe);db.pendingMuseRecipes=db.pendingMuseRecipes.filter(x=>x.id!==id);const batch=(db.museImportHistory||[]).find(x=>x.id===pending.importBatchId);if(batch){batch.pending=Math.max(0,(batch.pending||0)-1);batch.approved=(batch.approved||0)+1}
+ if(!save()){db.recipes=previousRecipes;db.pendingMuseRecipes=previousPending;if(batch){batch.pending++;batch.approved--}return}
  render();renderMusePending();toast("Recette validée et ajoutée à ta bibliothèque.");
 }
 function rejectMuseRecipe(id){
  const r=(db.pendingMuseRecipes||[]).find(x=>x.id===id);if(!r)return;
  if(!confirm("Refuser définitivement la fiche « "+r.title+" » ?"))return;
- const old=db.pendingMuseRecipes.slice();db.pendingMuseRecipes=db.pendingMuseRecipes.filter(x=>x.id!==id);
- if(!save()){db.pendingMuseRecipes=old;return}
+ const old=db.pendingMuseRecipes.slice(),batch=(db.museImportHistory||[]).find(x=>x.id===r.importBatchId);db.pendingMuseRecipes=db.pendingMuseRecipes.filter(x=>x.id!==id);if(batch){batch.pending=Math.max(0,(batch.pending||0)-1);batch.rejected=(batch.rejected||0)+1}
+ if(!save()){db.pendingMuseRecipes=old;if(batch){batch.pending++;batch.rejected--}return}
  renderMusePending();toast("Fiche refusée.");
 }
 
