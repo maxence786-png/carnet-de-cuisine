@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V14.1.0</title>
+<title>Carnet de Cuisine — V14.2.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -89,7 +89,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.1.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.2.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -429,7 +429,7 @@ async function generateDishImage(recipe){
  const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:"4:3",imageSize:"1K"},thinkingConfig:{thinkingLevel:"MINIMAL"}}})});
  const payload=await response.json().catch(()=>({}));
- if(!response.ok){const msg=payload?.error?.message||"Erreur Gemini ("+response.status+").";if(response.status===401||response.status===403)throw new Error("Gemini refuse l’accès au modèle de génération d’images. Vérifie l’accès et la facturation de ta clé API.");if(response.status===429)throw new Error("Quota ou limite Gemini atteint. Reprends plus tard.");throw new Error(msg)}
+ if(!response.ok){const msg=payload?.error?.message||"Erreur Gemini ("+response.status+").";if(response.status===401||response.status===403)throw new Error("Gemini refuse l’accès au modèle de génération d’images. Vérifie l’accès et la facturation de ta clé API.");if(response.status===429){const detail=payload?.error?.message||"Google n’a pas fourni de précision.";throw new Error("Limite de quota Gemini atteinte. La génération est arrêtée pour éviter de multiplier les échecs. Réessaie lorsque le quota sera réinitialisé ou vérifie les limites du modèle dans Google AI Studio. Détail Google : "+detail)}throw new Error(msg)}
  const partsOut=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]);
  const imagePart=partsOut.find(p=>p.inlineData?.data||p.inline_data?.data);
  const data=imagePart?.inlineData?.data||imagePart?.inline_data?.data;
