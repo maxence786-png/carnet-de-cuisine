@@ -81,7 +81,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V11.5.3</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V11.8.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -1462,6 +1462,6 @@ $("clearChecked").onclick=()=>{db.shopping=db.shopping.filter(x=>!x.checked);sav
 $("planToShop").onclick=planShopping;$("savePlan").onclick=()=>{let id=$("planRecipe").value;if(!id){toast("Choisissez une recette.");return}db.plan[planTarget]=id;save();close("planModal");render();toast("Repas ajouté au menu.")};
 $("aiSettingsOpen").onclick=openAISettings;$("protectGemini").onclick=protectGeminiVault;$("unlockGemini").onclick=unlockGeminiVault;$("lockGemini").onclick=lockGeminiVault;$("toggleApiKey").onclick=()=>{const f=$("geminiApiKey");f.type=f.type==="password"?"text":"password";$("toggleApiKey").textContent=f.type==="password"?"Afficher":"Masquer"};$("saveGemini").onclick=saveGeminiSettings;$("testGemini").onclick=testGeminiConnection;$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
 }
-document.addEventListener("DOMContentLoaded",async()=>{await setup();handleIncomingShare();if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});});
+document.addEventListener("DOMContentLoaded",async()=>{await setup();handleIncomingShare();if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});}});
 </script>
 </body></html>
