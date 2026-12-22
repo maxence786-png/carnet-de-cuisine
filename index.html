@@ -1354,7 +1354,19 @@ function mergeDuplicateRecipes(idA,idB){
  const index=db.recipes.findIndex(r=>r.id===keep.id);db.recipes[index]=merged;db.recipes=db.recipes.filter(r=>r.id!==remove.id);
  Object.keys(db.plan||{}).forEach(k=>{if(db.plan[k]===remove.id)db.plan[k]=keep.id});
  if(!save()){db.recipes=before;db.plan=oldPlan;toast("Fusion non enregistrée. Les deux recettes ont été conservées.");return}
- close("detailModal");scanAllRecipeDuplicates();render();toast("Recettes fusionnées. La fiche la plus complète a été conservée.");
+ close("detailModal");
+ const results=$("duplicateResults");
+ if(results){
+  const pair=Array.from(results.querySelectorAll("[data-merge-duplicate]")).find(btn=>{const ids=(btn.dataset.mergeDuplicate||"").split("|");return ids.includes(idA)&&ids.includes(idB)});
+  const item=pair?.closest(".bulk-item");if(item)item.remove();
+  const remaining=results.querySelectorAll(".bulk-item").length;
+  const status=$("duplicateStatus");
+  if(status)status.textContent=remaining
+   ?remaining+" paire(s) restante(s) à examiner. La fusion est enregistrée ; l'analyse n'a pas été relancée."
+   :"Toutes les paires affichées ont été traitées. La fusion est enregistrée ; relance une analyse uniquement si tu le souhaites.";
+  if(typeof refreshDuplicateDeleteButton==="function")refreshDuplicateDeleteButton();
+ }
+ render();toast("Recettes fusionnées. La fiche la plus complète a été conservée. L'analyse n'a pas été relancée.");
 }
 function deleteSelectedDuplicateRecipes(){const ids=[...$("duplicateResults").querySelectorAll("[data-delete-duplicate]:checked")].map(x=>x.dataset.deleteDuplicate);if(!ids.length)return;const names=ids.map(id=>db.recipes.find(r=>r.id===id)?.title||"Recette").slice(0,6);if(!confirm("Supprimer définitivement "+ids.length+" recette(s) ?\n\n"+names.join("\n")+(ids.length>6?"\n…":"")+"\n\nLes autres recettes et leurs photos ne seront pas supprimées."))return;const set=new Set(ids);db.recipes=db.recipes.filter(r=>!set.has(r.id));Object.keys(db.plan||{}).forEach(k=>{if(set.has(db.plan[k]))delete db.plan[k]});if(!save()){toast("Échec de sauvegarde : vérifie les données avant toute autre action.");return}scanAllRecipeDuplicates();render();toast(ids.length+" recette(s) supprimée(s).")}
 function clearPhotoAudit(){photoAuditFiles=[];$("auditPhotoFiles").value="";$("photoAuditResults").innerHTML="";$("photoAuditProgress").style.width="0%";$("photoAuditStatus").textContent="Aucune photo sélectionnée."}
