@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V15.4.0</title>
+<title>Carnet de Cuisine — V15.4.1</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -97,7 +97,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V15.4.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V15.4.1</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -183,7 +183,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V15.4.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V15.4.1</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -1745,25 +1745,48 @@ function attachDictation(el){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){status.hidden=false;status.textContent="Dictée vocale indisponible sur ce navigateur. Essaie avec Chrome.";return}
   if(activeDictation){try{activeDictation.recognition.stop()}catch(e){}}
-  const recognition=new SR();recognition.lang="fr-FR";recognition.continuous=true;recognition.interimResults=true;
+  const recognition=new SR();
+  recognition.lang="fr-FR";
+  recognition.continuous=true;
+  // On n'affiche que les segments définitifs : les hypothèses intermédiaires
+  // sont réécrites par Chrome et ne doivent jamais être ajoutées au champ.
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
   const startValue=el.value||"",startPos=typeof el.selectionStart==="number"?el.selectionStart:startValue.length;
   let finalText="",stopped=false;
   activeDictation={recognition,btn};
   btn.classList.add("listening");btn.textContent="⏹";btn.title="Arrêter la dictée";
   status.hidden=false;status.textContent="Écoute en cours… parle naturellement.";
   recognition.onresult=e=>{
-   let interim="";
-   for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)finalText+=t+" ";else interim+=t}
+   // L'événement contient la liste complète des résultats définitifs de la session.
+   // La reconstruire évite de concaténer plusieurs fois un même résultat renvoyé
+   // par certains moteurs de reconnaissance.
+   const parts=[];
+   for(let i=0;i<e.results.length;i++){
+    const result=e.results[i];
+    if(result&&result.isFinal){
+     const t=(result[0]?.transcript||"").trim();
+     if(t)parts.push(t);
+    }
+   }
+   finalText=parts.join(" ").replace(/\s+/g," ").trim();
    const before=startValue.slice(0,startPos),after=startValue.slice(startPos);
-   const spoken=finalText+(interim?interim:"");
-   el.value=before+(before&&spoken&&!/\s$/.test(before)?" ":"")+spoken+after;
-   const cursor=(before+(before&&spoken&&!/\s$/.test(before)?" ":"")+spoken).length;
+   const spoken=finalText;
+   const separator=before&&spoken&&!/\s$/.test(before)?" ":"";
+   const composed=before+separator+spoken+after;
+   el.value=composed;
+   const cursor=(before+separator+spoken).length;
    try{el.setSelectionRange(cursor,cursor)}catch(err){}
    el.dispatchEvent(new Event("input",{bubbles:true}));
-   status.textContent=interim?"Écoute… "+interim:"Dictée en cours…";
+   status.textContent=finalText?"Dictée en cours…":"Écoute en cours…";
   };
   recognition.onerror=e=>{status.hidden=false;status.textContent=e.error==="not-allowed"?"Autorise le micro dans Chrome pour utiliser la dictée.":"Dictée interrompue : "+e.error};
-  recognition.onend=()=>{btn.classList.remove("listening");btn.textContent="🎙️";btn.title="Dicter en français";if(activeDictation?.recognition===recognition)activeDictation=null;if(!stopped&&finalText.trim())status.textContent="Dictée ajoutée au texte.";else if(!finalText.trim()&&!status.textContent.startsWith("Autorise")&&!status.textContent.startsWith("Dictée interrompue"))status.textContent="Aucune parole détectée.";};
+  recognition.onend=()=>{
+   btn.classList.remove("listening");btn.textContent="🎙️";btn.title="Dicter en français";
+   if(activeDictation?.recognition===recognition)activeDictation=null;
+   if(!stopped&&finalText.trim())status.textContent="Dictée ajoutée au texte.";
+   else if(!finalText.trim()&&!status.textContent.startsWith("Autorise")&&!status.textContent.startsWith("Dictée interrompue"))status.textContent="Aucune parole détectée.";
+  };
   try{recognition.start()}catch(err){status.textContent="Impossible de démarrer le micro. Réessaie.";btn.classList.remove("listening");btn.textContent="🎙️";activeDictation=null}
   btn.onclick=()=>{stopped=true;try{recognition.stop()}catch(e){}};
  });
