@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V12.0.0</title>
+<title>Carnet de Cuisine — V12.1.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -81,7 +81,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V12.0.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V12.1.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -105,7 +105,8 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
    <label class="filter-check"><input type="checkbox" id="favoriteOnly"> Favoris uniquement</label>
    <button class="btn line small" id="clearFilters" type="button">Réinitialiser</button>
   </div>
-  <section class="cook-tracking" id="smartLibraryPanel"><strong>✦ Bibliothèque intelligente</strong><p>Classement local des recettes : repérage des fiches à compléter et propositions de mots-clés. Rien n'est modifié sans ton accord.</p><button class="btn soft small" id="smartLibraryScan" type="button">Analyser ma bibliothèque</button><span id="smartLibrarySummary" class="subtle" style="margin-left:9px"></span></section>
+  <section class="cook-tracking" id="smartLibraryPanel"><strong>✦ Bibliothèque intelligente</strong><p>Classement local des recettes : repérage des fiches à compléter et propositions de mots-clés. Rien n'est modifié sans ton accord.</p><button class="btn soft small" id="smartLibraryScan" type="button">Analyser ma bibliothèque</button><span id="smartLibrarySummary" class="subtle" style="margin-left:9px"></span>
+  <p>Illustrations des recettes sans photo : utilise le PDF associé comme référence visuelle lorsqu’il existe, sinon le contenu de la recette. Les images générées sont identifiées et aucune photo existante n’est remplacée.</p><button class="btn primary small" id="generateMissingDishImages" type="button">Créer les images manquantes</button><span id="dishImageStatus" class="subtle" style="display:block;margin-top:8px" aria-live="polite"></span></section>
   <p class="results-count" id="resultsCount" aria-live="polite"></p>
   <div class="grid" id="allGrid"></div><div class="empty hidden" id="noResults"><div class="big">🔎</div><h3>Aucune recette trouvée</h3><p>Modifiez votre recherche ou ajoutez une nouvelle recette.</p></div>
  </section>
@@ -144,7 +145,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <section class="view hidden" id="auditView"><div class="head"><div><p class="kicker">FIABILITÉ DE LA BIBLIOTHÈQUE</p><h2>Contrôle de la collection</h2></div></div><div class="importbox" style="margin-bottom:18px"><strong>① Repérer les doublons dans les recettes enregistrées</strong><p>Compare les titres, les ingrédients et les étapes de toutes les recettes. Aucune recette ne sera supprimée sans ta sélection et ta confirmation.</p><div class="media-actions"><button class="btn primary" id="scanDuplicates">Analyser toutes les recettes</button><button class="btn line" id="deleteSelectedDuplicates" disabled>Supprimer les doublons sélectionnés</button></div><div class="ocr-status" id="duplicateStatus">Aucune analyse lancée.</div><div id="duplicateResults" class="bulk-list"></div></div><div class="importbox"><strong>② Vérifier tes photos par rapport aux recettes déjà enregistrées</strong><p>Réimporte ici toutes tes photos. Gemini les lira une par une puis les comparera aux recettes du carnet. Les correspondances probables et les recettes qui semblent manquer seront séparées. Rien ne sera ajouté automatiquement.</p><label class="field">Choisir les photos à vérifier<input type="file" id="auditPhotoFiles" accept="image/*" multiple></label><div class="media-actions"><button class="btn primary" id="startPhotoAudit">Analyser et comparer les photos</button><button class="btn line" id="clearPhotoAudit">Effacer les résultats</button></div><div class="batch-progress"><div id="photoAuditProgress"></div></div><div class="ocr-status" id="photoAuditStatus">Aucune photo sélectionnée.</div><div id="photoAuditResults" class="bulk-list"></div></div></section>
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V12.0.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V12.1.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -318,6 +319,7 @@ async function batchDelete(id){const d=await openBatchDB();return new Promise((r
 
 let pendingSourceDocumentId=null,bulkSourceDocumentId=null,pdfObjectUrl=null;
 function openPhotoDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("Le stockage des photos n’est pas disponible sur ce navigateur."));return}const req=indexedDB.open(PHOTO_DB_NAME,PHOTO_DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(PHOTO_STORE))d.createObjectStore(PHOTO_STORE,{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Impossible d’ouvrir le stockage des photos."))})}
+async function deletePhotoRef(ref){if(typeof ref!=="string"||!ref.startsWith(PHOTO_REF))return;const id=ref.slice(PHOTO_REF.length),d=await openPhotoDB();return new Promise((resolve,reject)=>{const tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).delete(id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
 async function storePhotoBlob(blob){if(!(blob instanceof Blob))throw new Error("Photo invalide : impossible de l'enregistrer.");const id=uid(),d=await openPhotoDB();return new Promise((resolve,reject)=>{const tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).put({id,blob,mimeType:blob.type||"image/jpeg",size:blob.size,createdAt:Date.now()});tx.oncomplete=()=>{d.close();resolve(PHOTO_REF+id)};tx.onerror=()=>{d.close();reject(tx.error||new Error("Impossible de conserver une photo."))};tx.onabort=()=>{d.close();reject(tx.error||new Error("Enregistrement de la photo interrompu."))}})}
 async function storePhotoDataUrl(data){if(typeof data!=="string"||!data.startsWith("data:image/"))return data;if(photoIdsByDataUrl.has(data))return photoIdsByDataUrl.get(data);const id=uid(),blob=dataUrlToBlob(data),d=await openPhotoDB();return new Promise((resolve,reject)=>{const tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).put({id,blob,mimeType:blob.type||"image/jpeg",size:blob.size,createdAt:Date.now()});tx.oncomplete=()=>{d.close();photoIdsByDataUrl.set(data,id);resolve(id)};tx.onerror=()=>{d.close();reject(tx.error||new Error("Impossible de conserver une photo."))}})}
 const photoObjectUrls=new Map();async function getPhotoBlob(id){const d=await openPhotoDB();return new Promise((resolve,reject)=>{const req=d.transaction(PHOTO_STORE,"readonly").objectStore(PHOTO_STORE).get(id);req.onsuccess=()=>{const blob=req.result?.blob||null;d.close();resolve(blob)};req.onerror=()=>{d.close();reject(req.error)}})}async function photoDisplayUrl(value){if(typeof value!=="string")return "";if(!value.startsWith(PHOTO_REF))return value;const id=value.slice(PHOTO_REF.length);if(photoObjectUrls.has(id))return photoObjectUrls.get(id);const blob=await getPhotoBlob(id);if(!blob)return "";const url=URL.createObjectURL(blob);photoObjectUrls.set(id,url);while(photoObjectUrls.size>36){const first=photoObjectUrls.keys().next().value,old=photoObjectUrls.get(first);URL.revokeObjectURL(old);photoObjectUrls.delete(first)}return url}function hydratePhotoImages(root){const imgs=[...root.querySelectorAll("img[data-photo-ref],img[data-photo-src]")];const load=img=>{if(img.dataset.loadingPhoto)return;img.dataset.loadingPhoto="1";const value=img.dataset.photoSrc||PHOTO_REF+img.dataset.photoRef;photoDisplayUrl(value).then(url=>{if(url&&img.isConnected)img.src=url}).catch(e=>console.warn("Photo non chargée",e))};if("IntersectionObserver"in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);load(entry.target)}},{rootMargin:"180px"});imgs.forEach(img=>observer.observe(img))}else imgs.slice(0,12).forEach(load)}async function getPhotoDataUrl(id){const d=await openPhotoDB();return new Promise((resolve,reject)=>{const req=d.transaction(PHOTO_STORE,"readonly").objectStore(PHOTO_STORE).get(id);req.onsuccess=async()=>{d.close();try{resolve(req.result?.blob?await blobToDataUrl(req.result.blob):"")}catch(e){reject(e)}};req.onerror=()=>{d.close();reject(req.error)}})}
@@ -386,6 +388,58 @@ function smartRecipeTags(recipe){
  ];
  const existing=new Set((Array.isArray(recipe.tags)?recipe.tags:[]).map(x=>String(x).toLocaleLowerCase("fr")));
  return rules.filter(([tag,words])=>words.some(w=>text.includes(w))&&!existing.has(tag.toLocaleLowerCase("fr"))).map(x=>x[0]).slice(0,5);
+}
+
+async function generateDishImage(recipe){
+ const key=getGeminiKey();if(!key)throw new Error("Configure d’abord ta clé API Gemini dans les paramètres.");
+ const prompt="Create one photorealistic editorial food photograph of the finished dish described below. The attached PDF, if present, is a visual and recipe reference: use any visible dish photo to guide the plating, ingredients and appearance, but create a clean appetizing finished-dish photograph. If no photo is visible, infer the dish faithfully from the recipe. No text, no labels, no watermark, no collage. Natural food photography, realistic ingredients, tasteful simple table setting. Recipe title: "+(recipe.title||"Dish")+". Category: "+(recipe.category||"").+". Ingredients: "+(recipe.ingredients||[]).join("; ")+". Preparation: "+(recipe.steps||[]).slice(0,8).join("; ")+".";
+ const parts=[{text:prompt}];
+ const ids=Array.isArray(recipe.sourceDocumentIds)?recipe.sourceDocumentIds:[];
+ for(const id of ids.slice(0,1)){
+  const doc=await getSourcePdf(id);
+  if(doc?.blob&&doc.blob.type==="application/pdf"){
+   if(doc.size>12*1024*1024)throw new Error("Le PDF associé dépasse 12 Mo : image non générée pour cette recette.");
+   parts.push({inline_data:{mime_type:"application/pdf",data:await fileToBase64(doc.blob)}});
+   break;
+  }
+ }
+ const model="gemini-3.1-flash-image";
+ const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
+ const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:"4:3",imageSize:"1K"},thinkingConfig:{thinkingLevel:"MINIMAL"}}})});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok){const msg=payload?.error?.message||"Erreur Gemini ("+response.status+").";if(response.status===401||response.status===403)throw new Error("Gemini refuse l’accès au modèle de génération d’images. Vérifie l’accès et la facturation de ta clé API.");if(response.status===429)throw new Error("Quota ou limite Gemini atteint. Reprends plus tard.");throw new Error(msg)}
+ const partsOut=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]);
+ const imagePart=partsOut.find(p=>p.inlineData?.data||p.inline_data?.data);
+ const data=imagePart?.inlineData?.data||imagePart?.inline_data?.data;
+ const mime=imagePart?.inlineData?.mimeType||imagePart?.inline_data?.mime_type||"image/png";
+ if(!data)throw new Error("Gemini n’a renvoyé aucune image. Le modèle image n’est peut-être pas disponible pour cette clé.");
+ const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return new Blob([bytes],{type:mime});
+}
+async function generateMissingDishImages(){
+ const status=$("dishImageStatus"),button=$("generateMissingDishImages");
+ const targets=db.recipes.filter(r=>!r.image&&!(Array.isArray(r.gallery)&&r.gallery.length));
+ if(!targets.length){status.textContent="Toutes les recettes ont déjà au moins une photo.";return}
+ if(!getGeminiKey()){status.textContent="Configure d’abord ta clé API Gemini dans les paramètres.";return}
+ if(!confirm("Générer une image pour "+targets.length+" recette(s) sans photo ? La génération utilise le modèle Gemini image et peut entraîner une consommation de quota ou des frais selon ton compte Google AI. Les images seront enregistrées localement. Continuer ?"))return;
+ button.disabled=true;let done=0,failed=0;
+ try{
+  for(const recipe of targets){
+   status.textContent="Image "+(done+failed+1)+"/"+targets.length+" : "+recipe.title+"…";
+   try{
+    if(recipe.image||(Array.isArray(recipe.gallery)&&recipe.gallery.length)){done++;continue}
+    const blob=await generateDishImage(recipe);
+    const ref=await storePhotoBlob(blob);
+    recipe.image=ref;recipe.imageGenerated=true;recipe.imageGeneratedAt=Date.now();
+    if(!save()){recipe.image="";delete recipe.imageGenerated;delete recipe.imageGeneratedAt;await deletePhotoRef(ref);throw new Error("Sauvegarde locale impossible. Arrêt pour protéger les données.")}
+    done++;
+   }catch(e){failed++;console.warn("Illustration non générée pour "+recipe.title,e);status.textContent="Échec pour "+recipe.title+" : "+(e.message||"erreur");if(/quota|accès|refuse|403|401|400|facturation/i.test(e.message||""))break}
+  }
+ }finally{
+  button.disabled=false;render();
+  status.textContent=done+" image(s) créée(s), "+failed+" échec(s). Les recettes restantes pourront être reprises en relançant l’action.";
+  toast(status.textContent);
+ }
 }
 function smartLibraryScan(){
  const recipes=Array.isArray(db.recipes)?db.recipes:[];
@@ -1475,6 +1529,7 @@ function handleIncomingShare(){
 }
 async function setup(){await load();fillCategories();render();renderMusePending();
 $("smartLibraryScan").onclick=smartLibraryScan;
+$("generateMissingDishImages").onclick=generateMissingDishImages;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
 ["addHero","addFirst","addRecipes"].forEach(id=>$(id).onclick=addForm);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));$("bulkImportBtn").onclick=importBulkRecipes;$("viewerClose").onclick=closePhotoViewer;$("viewerPrev").onclick=()=>stepPhoto(-1);$("viewerNext").onclick=()=>stepPhoto(1);$("photoViewer").onclick=e=>{if(e.target.id==="photoViewer")closePhotoViewer()};let touchStartX=null;$("photoViewer").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0]?.screenX??null},{passive:true});$("photoViewer").addEventListener("touchend",e=>{if(touchStartX===null)return;const dx=(e.changedTouches[0]?.screenX??touchStartX)-touchStartX;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1);touchStartX=null},{passive:true});document.addEventListener("keydown",e=>{if($("photoViewer").classList.contains("hidden"))return;if(e.key==="Escape")closePhotoViewer();if(e.key==="ArrowLeft")stepPhoto(-1);if(e.key==="ArrowRight")stepPhoto(1)});document.querySelectorAll(".modalbg").forEach(m=>m.onclick=e=>{if(e.target===m)close(m.id)});
