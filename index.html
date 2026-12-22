@@ -1327,11 +1327,34 @@ function scanAllRecipeDuplicates(){
   status.textContent=pairs.length
    ?pairs.length+" paire(s) proche(s) détectée(s) sur "+rs.length+" recettes. "+(pairs.length>shown.length?"Les 250 correspondances les plus proches sont affichées. ":"")+"Vérifie chaque paire avant toute suppression."
    :"Aucun doublon probable détecté parmi les "+rs.length+" recettes analysées.";
-  $("duplicateResults").innerHTML=shown.map(p=>{const keep=(photoRecipeQuality(p.a)>photoRecipeQuality(p.b)||(photoRecipeQuality(p.a)===photoRecipeQuality(p.b)&&(p.a.created||0)>=(p.b.created||0)))?p.a:p.b,del=keep===p.a?p.b:p.a;return '<div class="bulk-item"><input type="checkbox" data-delete-duplicate="'+esc(del.id)+'"><div style="flex:1"><strong>'+esc(p.a.title)+' ↔ '+esc(p.b.title)+'</strong><small>Similarité : titre '+Math.round(p.s.title*100)+' % · ingrédients '+Math.round(p.s.ingredients*100)+' % · étapes '+Math.round(p.s.steps*100)+' %</small><small>Conserver de préférence : <b>'+esc(keep.title)+'</b>. Cocher pour supprimer : <b>'+esc(del.title)+'</b>.</small><button class="btn line small" data-review-recipe="'+esc(p.a.id)+'">Voir la première</button> <button class="btn line small" data-review-recipe="'+esc(p.b.id)+'">Voir la seconde</button></div></div>'}).join("");
-  $("duplicateResults").querySelectorAll("[data-delete-duplicate]").forEach(x=>x.onchange=refreshDuplicateDeleteButton);$("duplicateResults").querySelectorAll("[data-review-recipe]").forEach(x=>x.onclick=()=>detail(x.dataset.reviewRecipe));refreshDuplicateDeleteButton();
+  $("duplicateResults").innerHTML=shown.map(p=>{const keep=(photoRecipeQuality(p.a)>photoRecipeQuality(p.b)||(photoRecipeQuality(p.a)===photoRecipeQuality(p.b)&&(p.a.created||0)>=(p.b.created||0)))?p.a:p.b,del=keep===p.a?p.b:p.a;return '<div class="bulk-item"><input type="checkbox" data-delete-duplicate="'+esc(del.id)+'"><div style="flex:1"><strong>'+esc(p.a.title)+' ↔ '+esc(p.b.title)+'</strong><small>Similarité : titre '+Math.round(p.s.title*100)+' % · ingrédients '+Math.round(p.s.ingredients*100)+' % · étapes '+Math.round(p.s.steps*100)+' %</small><small>Conserver de préférence : <b>'+esc(keep.title)+'</b>. Cocher pour supprimer : <b>'+esc(del.title)+'</b>.</small><button class="btn line small" data-review-recipe="'+esc(p.a.id)+'">Voir la première</button> <button class="btn line small" data-review-recipe="'+esc(p.b.id)+'">Voir la seconde</button> <button class="btn soft small" data-merge-duplicate="'+esc(p.a.id)+'|'+esc(p.b.id)+'">Fusionner ces recettes</button></div></div>'}).join("");
+  $("duplicateResults").querySelectorAll("[data-delete-duplicate]").forEach(x=>x.onchange=refreshDuplicateDeleteButton);$("duplicateResults").querySelectorAll("[data-review-recipe]").forEach(x=>x.onclick=()=>detail(x.dataset.reviewRecipe));$("duplicateResults").querySelectorAll("[data-merge-duplicate]").forEach(x=>x.onclick=()=>{const ids=x.dataset.mergeDuplicate.split("|");mergeDuplicateRecipes(ids[0],ids[1])});refreshDuplicateDeleteButton();
   duplicateScanRunning=false;button.disabled=false;
  };
  setTimeout(runChunk,0);
+}
+function mergeDuplicateRecipes(idA,idB){
+ const a=db.recipes.find(r=>r.id===idA),b=db.recipes.find(r=>r.id===idB);
+ if(!a||!b||a===b){toast("Ces deux recettes ne sont plus disponibles.");return}
+ const quality=r=>photoRecipeQuality(r)+(Array.isArray(r.ingredients)?r.ingredients.length:0)*2+(Array.isArray(r.steps)?r.steps.length:0)*2+(r.notes?1:0)+(r.url||r.sourceUrls?.length?1:0);
+ const keep=quality(a)>=quality(b)?a:b,remove=keep===a?b:a;
+ const list=(x,y)=>{const values=[...(Array.isArray(x)?x:[]),...(Array.isArray(y)?y:[])],seen=new Set();return values.filter(v=>{const value=String(v??"").trim();if(!value)return false;const key=duplicateNormalize(value).join(" ");if(seen.has(key))return false;seen.add(key);return true})};
+ const fields=["title","category","servings","time","temperature","difficulty","url"];
+ const merged={...keep};
+ for(const key of fields)if((merged[key]===undefined||merged[key]===null||merged[key]===""||merged[key]===0)&&remove[key]!==undefined&&remove[key]!==null&&remove[key]!=="")merged[key]=remove[key];
+ for(const key of ["ingredients","steps","categories","tags","sourceUrls","sourceDocumentIds","gallery"])merged[key]=list(keep[key],remove[key]);
+ merged.categories=[...new Set([merged.category,...merged.categories].filter(Boolean))];
+ merged.notes=[keep.notes,remove.notes].filter(Boolean).filter((v,i,arr)=>arr.indexOf(v)===i).join("\n\n");
+ merged.image=keep.image||remove.image||"";
+ merged.favorite=!!(keep.favorite||remove.favorite);
+ merged.rating=Math.max(Number(keep.rating)||0,Number(remove.rating)||0);
+ merged.created=Math.min(Number(keep.created)||Date.now(),Number(remove.created)||Date.now());
+ const before=db.recipes.slice(),oldPlan={...(db.plan||{})};
+ if(!confirm("Fusionner ces deux recettes ?\n\nRecette conservée : "+merged.title+"\nLes ingrédients, étapes, informations, notes, liens, catégories, photos et PDF disponibles seront regroupés. La seconde fiche sera retirée après sauvegarde.\n\nCette opération est réversible uniquement avec une sauvegarde antérieure."))return;
+ const index=db.recipes.findIndex(r=>r.id===keep.id);db.recipes[index]=merged;db.recipes=db.recipes.filter(r=>r.id!==remove.id);
+ Object.keys(db.plan||{}).forEach(k=>{if(db.plan[k]===remove.id)db.plan[k]=keep.id});
+ if(!save()){db.recipes=before;db.plan=oldPlan;toast("Fusion non enregistrée. Les deux recettes ont été conservées.");return}
+ close("detailModal");scanAllRecipeDuplicates();render();toast("Recettes fusionnées. La fiche la plus complète a été conservée.");
 }
 function deleteSelectedDuplicateRecipes(){const ids=[...$("duplicateResults").querySelectorAll("[data-delete-duplicate]:checked")].map(x=>x.dataset.deleteDuplicate);if(!ids.length)return;const names=ids.map(id=>db.recipes.find(r=>r.id===id)?.title||"Recette").slice(0,6);if(!confirm("Supprimer définitivement "+ids.length+" recette(s) ?\n\n"+names.join("\n")+(ids.length>6?"\n…":"")+"\n\nLes autres recettes et leurs photos ne seront pas supprimées."))return;const set=new Set(ids);db.recipes=db.recipes.filter(r=>!set.has(r.id));Object.keys(db.plan||{}).forEach(k=>{if(set.has(db.plan[k]))delete db.plan[k]});if(!save()){toast("Échec de sauvegarde : vérifie les données avant toute autre action.");return}scanAllRecipeDuplicates();render();toast(ids.length+" recette(s) supprimée(s).")}
 function clearPhotoAudit(){photoAuditFiles=[];$("auditPhotoFiles").value="";$("photoAuditResults").innerHTML="";$("photoAuditProgress").style.width="0%";$("photoAuditStatus").textContent="Aucune photo sélectionnée."}
