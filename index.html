@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V11.8.0</title>
+<title>Carnet de Cuisine — V12.0.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -81,7 +81,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V11.8.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V12.0.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -105,6 +105,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
    <label class="filter-check"><input type="checkbox" id="favoriteOnly"> Favoris uniquement</label>
    <button class="btn line small" id="clearFilters" type="button">Réinitialiser</button>
   </div>
+  <section class="cook-tracking" id="smartLibraryPanel"><strong>✦ Bibliothèque intelligente</strong><p>Classement local des recettes : repérage des fiches à compléter et propositions de mots-clés. Rien n'est modifié sans ton accord.</p><button class="btn soft small" id="smartLibraryScan" type="button">Analyser ma bibliothèque</button><span id="smartLibrarySummary" class="subtle" style="margin-left:9px"></span></section>
   <p class="results-count" id="resultsCount" aria-live="polite"></p>
   <div class="grid" id="allGrid"></div><div class="empty hidden" id="noResults"><div class="big">🔎</div><h3>Aucune recette trouvée</h3><p>Modifiez votre recherche ou ajoutez une nouvelle recette.</p></div>
  </section>
@@ -143,7 +144,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <section class="view hidden" id="auditView"><div class="head"><div><p class="kicker">FIABILITÉ DE LA BIBLIOTHÈQUE</p><h2>Contrôle de la collection</h2></div></div><div class="importbox" style="margin-bottom:18px"><strong>① Repérer les doublons dans les recettes enregistrées</strong><p>Compare les titres, les ingrédients et les étapes de toutes les recettes. Aucune recette ne sera supprimée sans ta sélection et ta confirmation.</p><div class="media-actions"><button class="btn primary" id="scanDuplicates">Analyser toutes les recettes</button><button class="btn line" id="deleteSelectedDuplicates" disabled>Supprimer les doublons sélectionnés</button></div><div class="ocr-status" id="duplicateStatus">Aucune analyse lancée.</div><div id="duplicateResults" class="bulk-list"></div></div><div class="importbox"><strong>② Vérifier tes photos par rapport aux recettes déjà enregistrées</strong><p>Réimporte ici toutes tes photos. Gemini les lira une par une puis les comparera aux recettes du carnet. Les correspondances probables et les recettes qui semblent manquer seront séparées. Rien ne sera ajouté automatiquement.</p><label class="field">Choisir les photos à vérifier<input type="file" id="auditPhotoFiles" accept="image/*" multiple></label><div class="media-actions"><button class="btn primary" id="startPhotoAudit">Analyser et comparer les photos</button><button class="btn line" id="clearPhotoAudit">Effacer les résultats</button></div><div class="batch-progress"><div id="photoAuditProgress"></div></div><div class="ocr-status" id="photoAuditStatus">Aucune photo sélectionnée.</div><div id="photoAuditResults" class="bulk-list"></div></div></section>
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V11.8.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V12.0.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -366,6 +367,38 @@ function recipeMinutes(value){
 }
 function recipeSearchText(r){return [r.title,r.category,...(r.categories||[]),r.url,...(r.sourceUrls||[]),r.notes,...(r.ingredients||[]),...(r.steps||[]),...(r.tags||[]),r.difficulty,r.time,r.temperature].filter(Boolean).join(" ").toLocaleLowerCase("fr")}
 function sortRecipes(arr,sort){if(sort==="az")arr.sort((a,b)=>(a.title||"").localeCompare(b.title||"","fr"));else if(sort==="rating")arr.sort((a,b)=>(b.rating||0)-(a.rating||0)||(b.created||0)-(a.created||0));else if(sort==="shortest")arr.sort((a,b)=>{const am=recipeMinutes(a.time),bm=recipeMinutes(b.time);return (am||Infinity)-(bm||Infinity)});else arr.sort((a,b)=>(b.created||0)-(a.created||0));return arr}
+
+function smartRecipeTags(recipe){
+ const text=recipeSearchText(recipe);
+ const rules=[
+  ["Poulet",["poulet","volaille","chicken"]],
+  ["Bœuf",["boeuf","bœuf","steak","viande hachee"]],
+  ["Poisson",["poisson","saumon","thon","cabillaud","crevette","crevettes"]],
+  ["Légumes",["legume","courgette","carotte","aubergine","epinard","brocoli","poireau"]],
+  ["Pâtes et riz",["pate","pâtes","spaghetti","lasagne","riz","nouille"]],
+  ["Végétarien",["tofu","lentille","pois chiche","haricot rouge","vegetarien"]],
+  ["Dessert",["dessert","gateau","gâteau","tarte","creme","crème","cookie","chocolat"]],
+  ["Petit-déjeuner",["petit dejeuner","pancake","porridge","granola","brioche"]],
+  ["Cuisine asiatique",["asiatique","soja","gingembre","sésame","sesame","curry thai"]],
+  ["Cuisine italienne",["italien","italienne","parmesan","pesto","mozzarella","tomate"]],
+  ["Rapide",["rapide","express","15 min","20 min","30 min"]],
+  ["Four",["four","gratin","rotir","rôti"]]
+ ];
+ const existing=new Set((Array.isArray(recipe.tags)?recipe.tags:[]).map(x=>String(x).toLocaleLowerCase("fr")));
+ return rules.filter(([tag,words])=>words.some(w=>text.includes(w))&&!existing.has(tag.toLocaleLowerCase("fr"))).map(x=>x[0]).slice(0,5);
+}
+function smartLibraryScan(){
+ const recipes=Array.isArray(db.recipes)?db.recipes:[];
+ const missing=recipes.filter(r=>!Array.isArray(r.ingredients)||!r.ingredients.length||!Array.isArray(r.steps)||!r.steps.length||!r.time||!r.category||!r.image);
+ const suggestions=recipes.map(r=>({recipe:r,tags:smartRecipeTags(r)})).filter(x=>x.tags.length);
+ const modal=document.createElement("div");modal.className="modalbg";modal.id="smartLibraryModal";
+ const items=suggestions.slice(0,40).map(x=>"<article class='muse-pending-card'><div class='muse-pending-head'><div><h3>"+esc(x.recipe.title||"Recette sans titre")+"</h3><small>"+esc(x.recipe.category||"Sans catégorie")+" · "+x.tags.length+" proposition(s)</small></div><button class='btn soft small' type='button' data-smart-apply='"+esc(x.recipe.id)+"'>Ajouter les mots-clés</button></div><p class='subtle'>"+x.tags.map(t=>"<span class='pill'>"+esc(t)+"</span>").join(" ")+"</p></article>").join("");
+ modal.innerHTML="<section class='modal pad'><div class='modalhead'><div><p class='kicker'>V12 · ANALYSE LOCALE</p><h2>Bibliothèque intelligente</h2></div><button class='close' type='button' data-smart-close>×</button></div><div class='stats'><div class='stat'><div><strong>"+recipes.length+"</strong><small>recettes analysées</small></div></div><div class='stat'><div><strong>"+missing.length+"</strong><small>fiches à compléter</small></div></div><div class='stat'><div><strong>"+suggestions.length+"</strong><small>avec mots-clés proposés</small></div></div></div><p class='notice'>Les propositions sont calculées localement à partir des titres, ingrédients et étapes. Elles peuvent être imprécises : vérifie chaque proposition. Aucune recette n'est modifiée automatiquement.</p><h3>Suggestions de classement</h3>"+(items||"<div class='empty'><h3>Aucune suggestion pour le moment</h3><p>Les recettes déjà bien classées ou sans mots-clés détectables n'ont pas de proposition.</p></div>")+"<h3>Fiches à compléter</h3><div class='notice'>"+(missing.length?missing.slice(0,25).map(r=>"• "+esc(r.title||"Sans titre")+": "+[!r.category?"catégorie":"",!r.time?"durée":"",(!Array.isArray(r.ingredients)||!r.ingredients.length)?"ingrédients":"",(!Array.isArray(r.steps)||!r.steps.length)?"étapes":"",!r.image?"photo":""] .filter(Boolean).join(", ")).join("<br>"):"Aucune fiche incomplète détectée.")+"</div></section>";
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();modal.querySelectorAll("[data-smart-close]").forEach(b=>b.onclick=close);modal.onclick=e=>{if(e.target===modal)close()};
+ modal.querySelectorAll("[data-smart-apply]").forEach(b=>b.onclick=()=>{const r=db.recipes.find(x=>String(x.id)===b.dataset.smartApply);if(!r)return;const tags=smartRecipeTags(r);if(!tags.length){b.disabled=true;b.textContent="Déjà classée";return}const old=Array.isArray(r.tags)?r.tags.slice():[];r.tags=[...new Set([...old,...tags])];if(!save()){r.tags=old;return}b.disabled=true;b.textContent="Mots-clés ajoutés";b.closest(".muse-pending-card").querySelector("small").textContent="Classement enregistré";render()});
+ $("smartLibrarySummary").textContent=recipes.length+" recettes analysées";
+}
 function render(){let rs=db.recipes;const cooked=rs.filter(r=>Array.isArray(r.cookedDates)&&r.cookedDates.length);$("cookStatDone").textContent=cooked.length;$("cookStatNever").textContent=rs.length-cooked.length;$("cookStatTotal").textContent=rs.reduce((n,r)=>n+(Array.isArray(r.cookedDates)?r.cookedDates.length:0),0);$("statRecipes").textContent=rs.length;$("statFav").textContent=rs.filter(r=>r.favorite).length;$("statShop").textContent=db.shopping.filter(x=>!x.checked).length;$("shopCount").textContent=db.shopping.filter(x=>!x.checked).length;
 let sorted=rs.slice().sort((a,b)=>(b.created||0)-(a.created||0));renderCards("recentGrid",sorted.slice(0,3));$("homeEmpty").classList.toggle("hidden",rs.length>0);
 let q=$("search").value.trim().toLocaleLowerCase("fr"),cat=$("filter").value,sort=$("sort").value,maxTime=Number($("timeFilter").value)||0,difficulty=$("difficultyFilter").value,minRating=Number($("ratingFilter").value)||0,photoOnly=$("photoOnly").checked,favoriteOnly=$("favoriteOnly").checked;
@@ -1441,6 +1474,7 @@ function handleIncomingShare(){
  history.replaceState({},document.title,window.location.pathname);
 }
 async function setup(){await load();fillCategories();render();renderMusePending();
+$("smartLibraryScan").onclick=smartLibraryScan;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
 ["addHero","addFirst","addRecipes"].forEach(id=>$(id).onclick=addForm);
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));$("bulkImportBtn").onclick=importBulkRecipes;$("viewerClose").onclick=closePhotoViewer;$("viewerPrev").onclick=()=>stepPhoto(-1);$("viewerNext").onclick=()=>stepPhoto(1);$("photoViewer").onclick=e=>{if(e.target.id==="photoViewer")closePhotoViewer()};let touchStartX=null;$("photoViewer").addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0]?.screenX??null},{passive:true});$("photoViewer").addEventListener("touchend",e=>{if(touchStartX===null)return;const dx=(e.changedTouches[0]?.screenX??touchStartX)-touchStartX;if(Math.abs(dx)>45)stepPhoto(dx<0?1:-1);touchStartX=null},{passive:true});document.addEventListener("keydown",e=>{if($("photoViewer").classList.contains("hidden"))return;if(e.key==="Escape")closePhotoViewer();if(e.key==="ArrowLeft")stepPhoto(-1);if(e.key==="ArrowRight")stepPhoto(1)});document.querySelectorAll(".modalbg").forEach(m=>m.onclick=e=>{if(e.target===m)close(m.id)});
