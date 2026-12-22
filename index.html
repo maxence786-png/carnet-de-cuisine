@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V14.0.0</title>
+<title>Carnet de Cuisine — V14.1.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -72,6 +72,14 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 .cook-tracking{background:#f0f3ed;border:1px solid #e3e9df;border-radius:12px;padding:13px 15px;margin:12px 0;color:#526455;font-size:12px;line-height:1.6}.cook-tracking strong{color:var(--ink)}.source-doc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f1f3ed;border-radius:10px;padding:12px;margin:12px 0;font-size:12px}.source-doc button{margin-left:auto}.pdf-frame-wrap{flex:1;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#e8e8e8}.pdf-frame-wrap iframe{width:100%;height:100%;border:0;background:white}.doc-row{display:flex;align-items:center;gap:12px;padding:13px;border-bottom:1px solid var(--line)}.doc-row:last-child{border-bottom:0}.doc-icon{font-size:25px}.doc-info{flex:1;min-width:0}.doc-info strong{display:block;overflow-wrap:anywhere}.doc-info small{color:var(--muted);font-size:10px}.doc-actions{display:flex;gap:7px;flex-wrap:wrap}.doc-actions button{font-size:11px}
 .batch-progress{height:9px;background:#e8ece6;border-radius:20px;overflow:hidden;margin:10px 0}.batch-progress>div{height:100%;width:0;background:#52775d;transition:width .2s}.batch-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line);font-size:12px}.batch-item img{width:58px;height:58px;object-fit:cover;border-radius:8px}.batch-item .batch-info{flex:1;min-width:0}.batch-item strong{display:block}.batch-item small{color:var(--muted)}.batch-item input{width:auto;margin-top:5px}.batch-error{color:#a3483f}.batch-item .batch-edit{font-size:11px;color:#52775d;cursor:pointer;text-decoration:underline;background:none;border:0;padding:4px 0}@media(max-width:720px){#batchModal{max-height:96vh;overflow:auto}.batch-item img{width:48px;height:48px}}
 .muse-pending-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}.muse-pending-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.muse-pending-head h3{font:700 18px Georgia,serif;margin:0 0 5px}.muse-pending-meta{font-size:10px;color:var(--muted);margin-bottom:9px}.muse-pending-content{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.muse-pending-content h4{font-size:11px;margin:0 0 5px}.muse-pending-content ul,.muse-pending-content ol{font-size:11px;color:#667468;padding-left:18px;margin:0;line-height:1.6}.muse-pending-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muse-pending-note{font-size:11px;color:#778479;white-space:pre-wrap;margin-top:8px}@media(max-width:600px){.muse-pending-content{grid-template-columns:1fr}.muse-pending-head{display:block}}
+
+/* Dictée vocale globale V14.1 */
+.dictation-wrap{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.dictation-wrap>input,.dictation-wrap>textarea{flex:1;min-width:0;width:100%}
+.dictation-btn{flex:0 0 auto;min-width:42px;border:1px solid #d8e2d5;border-radius:9px;background:#edf3eb;color:#345b3e;font-size:17px;padding:5px 9px;cursor:pointer}
+.dictation-btn.listening{background:#f8e5e1;border-color:#d99b90;color:#a33f35;animation:dictationPulse 1.2s infinite}
+.dictation-status{font-size:10px;color:#718174;margin:3px 0 0;line-height:1.35}
+@keyframes dictationPulse{50%{opacity:.55}}
 </style>
 </head>
 <body>
@@ -81,7 +89,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.0.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.1.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -1680,6 +1688,57 @@ async function askGlobalCookAssistant(){
  finally{button.disabled=false}
 }
 
+
+/* dictation-global-v141 : dictée française sur tous les champs de saisie textuelle */
+let activeDictation=null;
+function dictationTargetAllowed(el){
+ if(!el||el.disabled||el.readOnly||el.closest("[contenteditable=true]"))return false;
+ const tag=el.tagName.toLowerCase(),type=(el.getAttribute("type")||"text").toLowerCase();
+ if(tag==="textarea")return true;
+ if(tag!=="input"||!["text","search",""].includes(type))return false;
+ const meta=[el.id,el.name,el.placeholder,el.getAttribute("aria-label"),el.getAttribute("autocomplete")].join(" ").toLowerCase();
+ return !/(url|lien|link|adresse web|instagramurl|museinstagram)/i.test(meta);
+}
+function attachDictation(el){
+ if(el.dataset.dictationReady||!dictationTargetAllowed(el))return;
+ el.dataset.dictationReady="1";
+ const wrap=document.createElement("div");wrap.className="dictation-wrap";
+ el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+ const btn=document.createElement("button");btn.type="button";btn.className="dictation-btn";btn.textContent="🎙️";btn.title="Dicter en français";btn.setAttribute("aria-label","Dicter en français");
+ const status=document.createElement("div");status.className="dictation-status";status.hidden=true;
+ const holder=document.createElement("div");holder.style.cssText="display:flex;flex-direction:column;flex:0 0 auto;min-width:42px";
+ holder.append(btn,status);wrap.appendChild(holder);
+ btn.addEventListener("click",()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){status.hidden=false;status.textContent="Dictée vocale indisponible sur ce navigateur. Essaie avec Chrome.";return}
+  if(activeDictation){try{activeDictation.recognition.stop()}catch(e){}}
+  const recognition=new SR();recognition.lang="fr-FR";recognition.continuous=true;recognition.interimResults=true;
+  const startValue=el.value||"",startPos=typeof el.selectionStart==="number"?el.selectionStart:startValue.length;
+  let finalText="",stopped=false;
+  activeDictation={recognition,btn};
+  btn.classList.add("listening");btn.textContent="⏹";btn.title="Arrêter la dictée";
+  status.hidden=false;status.textContent="Écoute en cours… parle naturellement.";
+  recognition.onresult=e=>{
+   let interim="";
+   for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0]?.transcript||"";if(e.results[i].isFinal)finalText+=t+" ";else interim+=t}
+   const before=startValue.slice(0,startPos),after=startValue.slice(startPos);
+   const spoken=finalText+(interim?interim:"");
+   el.value=before+(before&&spoken&&!/\s$/.test(before)?" ":"")+spoken+after;
+   const cursor=(before+(before&&spoken&&!/\s$/.test(before)?" ":"")+spoken).length;
+   try{el.setSelectionRange(cursor,cursor)}catch(err){}
+   el.dispatchEvent(new Event("input",{bubbles:true}));
+   status.textContent=interim?"Écoute… "+interim:"Dictée en cours…";
+  };
+  recognition.onerror=e=>{status.hidden=false;status.textContent=e.error==="not-allowed"?"Autorise le micro dans Chrome pour utiliser la dictée.":"Dictée interrompue : "+e.error};
+  recognition.onend=()=>{btn.classList.remove("listening");btn.textContent="🎙️";btn.title="Dicter en français";if(activeDictation?.recognition===recognition)activeDictation=null;if(!stopped&&finalText.trim())status.textContent="Dictée ajoutée au texte.";else if(!finalText.trim()&&!status.textContent.startsWith("Autorise")&&!status.textContent.startsWith("Dictée interrompue"))status.textContent="Aucune parole détectée.";};
+  try{recognition.start()}catch(err){status.textContent="Impossible de démarrer le micro. Réessaie.";btn.classList.remove("listening");btn.textContent="🎙️";activeDictation=null}
+  btn.onclick=()=>{stopped=true;try{recognition.stop()}catch(e){}};
+ });
+}
+function installGlobalDictation(root=document){
+ root.querySelectorAll('input,textarea').forEach(attachDictation);
+}
+
 async function setup(){await load();fillCategories();render();renderMusePending();
 $("smartLibraryScan").onclick=smartLibraryScan;$("runQualityAudit").onclick=runQualityAudit;$("runLocalQualityAudit").onclick=runLocalQualityAudit;$("globalCookSend").onclick=askGlobalCookAssistant;$("globalCookClear").onclick=()=>{$("globalCookResult").textContent="";$("globalCookResult").classList.add("hidden");$("globalCookStatus").textContent="Réponse effacée."};
 $("generateMissingDishImages").onclick=generateMissingDishImages;
@@ -1704,6 +1763,6 @@ $("clearChecked").onclick=()=>{db.shopping=db.shopping.filter(x=>!x.checked);sav
 $("planToShop").onclick=planShopping;$("savePlan").onclick=()=>{let id=$("planRecipe").value;if(!id){toast("Choisissez une recette.");return}db.plan[planTarget]=id;save();close("planModal");render();toast("Repas ajouté au menu.")};
 $("aiSettingsOpen").onclick=openAISettings;$("protectGemini").onclick=protectGeminiVault;$("unlockGemini").onclick=unlockGeminiVault;$("lockGemini").onclick=lockGeminiVault;$("toggleApiKey").onclick=()=>{const f=$("geminiApiKey");f.type=f.type==="password"?"text":"password";$("toggleApiKey").textContent=f.type==="password"?"Afficher":"Masquer"};$("saveGemini").onclick=saveGeminiSettings;$("testGemini").onclick=testGeminiConnection;$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
 }
-document.addEventListener("DOMContentLoaded",async()=>{await setup();handleIncomingShare();if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});}});
+document.addEventListener("DOMContentLoaded",async()=>{await setup();handleIncomingShare();installGlobalDictation();const dictationObserver=new MutationObserver(()=>installGlobalDictation());dictationObserver.observe(document.body,{childList:true,subtree:true});if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});}});
 </script>
 </body></html>
