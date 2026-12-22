@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V12.1.6</title>
+<title>Carnet de Cuisine — V14.0.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -81,11 +81,11 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V12.1.6</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.0.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
-  <button class="active" data-view="home">⌂ Accueil</button><button data-view="recipes">▤ Mes recettes</button><button data-view="never">☆ À découvrir</button><button data-view="tracking">✓ Suivi cuisine</button><button data-view="planner">▦ Menu semaine</button><button data-view="shopping">☷ Courses <span class="count" id="shopCount">0</span></button><button data-view="favorites">♡ Favoris</button><button data-view="documents">▧ Documents</button><button data-view="audit">🔎 Contrôle</button><button data-view="muse">✦ Muse & validation <span class="count" id="museCount">0</span></button>
+  <button class="active" data-view="home">⌂ Accueil</button><button data-view="recipes">▤ Mes recettes</button><button data-view="never">☆ À découvrir</button><button data-view="tracking">✓ Suivi cuisine</button><button data-view="planner">▦ Menu semaine</button><button data-view="shopping">☷ Courses <span class="count" id="shopCount">0</span></button><button data-view="favorites">♡ Favoris</button><button data-view="documents">▧ Documents</button><button data-view="audit">🔎 Contrôle</button><button data-view="cookstudio">👨‍🍳 Assistant IA</button><button data-view="muse">✦ Muse & validation <span class="count" id="museCount">0</span></button>
  </nav>
  <section class="view" id="homeView">
   <div class="head"><div><p class="kicker">VOTRE COLLECTION</p><h2>À retrouver facilement</h2></div><button class="btn soft small" data-goto="recipes">Tout voir →</button></div>
@@ -142,10 +142,23 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
   <div class="importbox" style="margin-bottom:14px"><strong>🔎 Vérification de la collection</strong><p>Réexaminez les PDF déjà conservés pour retrouver des recettes oubliées. Les recettes détectées seront comparées à votre carnet avant tout ajout.</p><button class="btn primary" id="auditPdfs">Réexaminer tous les PDF enregistrés</button><div class="ocr-status" id="pdfAuditStatus" role="status">Aucune vérification lancée.</div></div><div id="documentLibrary" class="listbox"></div>
   <div class="empty hidden" id="documentsEmpty"><div class="big">📚</div><h3>Aucun document enregistré</h3><p>Les PDF seront ajoutés ici après leur analyse.</p></div>
  </section>
- <section class="view hidden" id="auditView"><div class="head"><div><p class="kicker">FIABILITÉ DE LA BIBLIOTHÈQUE</p><h2>Contrôle de la collection</h2></div></div><div class="importbox" style="margin-bottom:18px"><strong>① Repérer les doublons dans les recettes enregistrées</strong><p>Compare les titres, les ingrédients et les étapes de toutes les recettes. Aucune recette ne sera supprimée sans ta sélection et ta confirmation.</p><div class="media-actions"><button class="btn primary" id="scanDuplicates">Analyser toutes les recettes</button><button class="btn line" id="deleteSelectedDuplicates" disabled>Supprimer les doublons sélectionnés</button></div><div class="ocr-status" id="duplicateStatus">Aucune analyse lancée.</div><div id="duplicateResults" class="bulk-list"></div></div><div class="importbox"><strong>② Vérifier tes photos par rapport aux recettes déjà enregistrées</strong><p>Réimporte ici toutes tes photos. Gemini les lira une par une puis les comparera aux recettes du carnet. Les correspondances probables et les recettes qui semblent manquer seront séparées. Rien ne sera ajouté automatiquement.</p><label class="field">Choisir les photos à vérifier<input type="file" id="auditPhotoFiles" accept="image/*" multiple></label><div class="media-actions"><button class="btn primary" id="startPhotoAudit">Analyser et comparer les photos</button><button class="btn line" id="clearPhotoAudit">Effacer les résultats</button></div><div class="batch-progress"><div id="photoAuditProgress"></div></div><div class="ocr-status" id="photoAuditStatus">Aucune photo sélectionnée.</div><div id="photoAuditResults" class="bulk-list"></div></div></section>
+ <section class="view hidden" id="cookstudioView">
+  <div class="head"><div><p class="kicker">VOTRE COMPAGNON CULINAIRE</p><h2>Assistant culinaire IA</h2><p class="subtle">Cherche des idées dans ta collection, compose avec ce que tu as et demande des conseils.</p></div></div>
+  <div class="importbox">
+   <label class="field">Ce que tu as dans ton réfrigérateur ou tes placards<textarea id="pantryIngredients" rows="3" placeholder="Ex. : poulet, courgettes, crème, riz, tomates…"></textarea></label>
+   <label class="field">Ta demande<textarea id="globalCookQuestion" rows="3" placeholder="Ex. : propose-moi trois repas rapides avec ces ingrédients, en privilégiant mes recettes déjà enregistrées." required></textarea></label>
+   <div class="media-actions"><button class="btn primary" id="globalCookSend">Demander à l’assistant</button><button class="btn line" id="globalCookClear">Effacer la réponse</button></div>
+   <p class="subtle">L'assistant consulte les titres et ingrédients de ta bibliothèque. Il distingue les recettes déjà enregistrées des nouvelles idées et ne modifie jamais tes fiches.</p>
+  </div>
+  <div id="globalCookStatus" class="ocr-status" aria-live="polite">Configure ta clé Gemini dans ⚙ pour utiliser l'assistant.</div>
+  <div id="globalCookResult" class="importbox hidden" style="white-space:pre-wrap;line-height:1.65"></div>
+ </section>
+ <section class="view hidden" id="auditView"><div class="head"><div><p class="kicker">FIABILITÉ DE LA BIBLIOTHÈQUE</p><h2>Contrôle de la collection</h2></div></div><div class="importbox" style="margin-bottom:18px"><strong>① Repérer les doublons dans les recettes enregistrées</strong><p>Compare les titres, les ingrédients et les étapes de toutes les recettes. Aucune recette ne sera supprimée sans ta sélection et ta confirmation.</p><div class="media-actions"><button class="btn primary" id="scanDuplicates">Analyser toutes les recettes</button><button class="btn line" id="deleteSelectedDuplicates" disabled>Supprimer les doublons sélectionnés</button></div><div class="ocr-status" id="duplicateStatus">Aucune analyse lancée.</div><div id="duplicateResults" class="bulk-list"></div></div><div class="importbox"><strong>② Vérifier tes photos par rapport aux recettes déjà enregistrées</strong><p>Réimporte ici toutes tes photos. Gemini les lira une par une puis les comparera aux recettes du carnet. Les correspondances probables et les recettes qui semblent manquer seront séparées. Rien ne sera ajouté automatiquement.</p><label class="field">Choisir les photos à vérifier<input type="file" id="auditPhotoFiles" accept="image/*" multiple></label><div class="media-actions"><button class="btn primary" id="startPhotoAudit">Analyser et comparer les photos</button><button class="btn line" id="clearPhotoAudit">Effacer les résultats</button></div><div class="batch-progress"><div id="photoAuditProgress"></div></div><div class="ocr-status" id="photoAuditStatus">Aucune photo sélectionnée.</div><div id="photoAuditResults" class="bulk-list"></div></div>
+ <div class="importbox" style="margin-top:18px"><strong>③ Contrôle qualité des fiches</strong><p>Repère les recettes incomplètes ou incohérentes. L'analyse IA formule des pistes de correction, sans modifier aucune fiche.</p><div class="media-actions"><button class="btn primary" id="runQualityAudit">Vérifier les fiches avec l’IA</button><button class="btn line" id="runLocalQualityAudit">Contrôle rapide sans IA</button></div><div class="ocr-status" id="qualityAuditStatus">Aucun contrôle lancé.</div><div id="qualityAuditResults" class="bulk-list"></div></div>
+</section>
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V12.1.6</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V14.0.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -335,7 +348,8 @@ function dataUrlToBlob(data){const [head,b64]=String(data).split(",");const mime
 function formatBytes(n){return n<1024*1024?`${Math.max(1,Math.round(n/1024))} Ko`:`${(n/1024/1024).toFixed(1)} Mo`}
 async function openSourcePdf(id){try{const doc=await getSourcePdf(id);if(!doc){toast("Ce PDF n’est plus disponible sur cet appareil.");return}if(pdfObjectUrl)URL.revokeObjectURL(pdfObjectUrl);pdfObjectUrl=URL.createObjectURL(doc.blob);$("pdfViewerTitle").textContent=doc.name;$("pdfFrame").src=pdfObjectUrl;$("pdfDownload").href=pdfObjectUrl;$("pdfDownload").download=doc.name;open("pdfViewerModal")}catch(e){toast(e.message||"Impossible d’ouvrir ce PDF.")}}
 function closePdfViewer(){close("pdfViewerModal");$("pdfFrame").src="about:blank";if(pdfObjectUrl){URL.revokeObjectURL(pdfObjectUrl);pdfObjectUrl=null}}
-async function renderDocumentLibrary(){const el=$("documentLibrary"),empty=$("documentsEmpty");try{const docs=await getAllSourcePdfs();const used=new Set(db.recipes.flatMap(r=>Array.isArray(r.sourceDocumentIds)?r.sourceDocumentIds:[]));el.innerHTML=docs.sort((a,b)=>b.createdAt-a.createdAt).map(d=>`<div class="doc-row"><span class="doc-icon">📄</span><div class="doc-info"><strong>${esc(d.name)}</strong><small>${formatBytes(d.size)} · ${new Date(d.createdAt).toLocaleDateString("fr-FR")} · ${used.has(d.id)?db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(d.id)).length+" recette(s) associée(s)":"Non associé à une recette"}</small></div><div class="doc-actions"><button class="btn soft small" data-doc-open="${esc(d.id)}">Consulter</button><button class="btn line small" data-doc-delete="${esc(d.id)}">Supprimer</button></div></div>`).join("");empty.classList.toggle("hidden",docs.length>0);el.querySelectorAll("[data-doc-open]").forEach(b=>b.onclick=()=>openSourcePdf(b.dataset.docOpen));el.querySelectorAll("[data-doc-delete]").forEach(b=>b.onclick=async()=>{const id=b.dataset.docDelete;const count=db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(id)).length;const msg=count?`Ce PDF est associé à ${count} recette(s). Le supprimer retirera uniquement le document original, pas les recettes. Continuer ?`:"Supprimer définitivement ce PDF ?";if(!confirm(msg))return;try{await deleteSourcePdf(id);db.recipes.forEach(r=>{r.sourceDocumentIds=(r.sourceDocumentIds||[]).filter(x=>x!==id)});save();renderDocumentLibrary();if(active&&!$("detailModal").classList.contains("hidden"))detail(active);toast("Document supprimé.")}catch(e){toast("Impossible de supprimer ce document.")}})}catch(e){el.innerHTML="<p class='backuptext'>La bibliothèque de documents n’est pas accessible sur ce navigateur.</p>";empty.classList.add("hidden")}}
+async function renderDocumentLibrary(){const el=$("documentLibrary"),empty=$("documentsEmpty");try{const docs=await getAllSourcePdfs();const used=new Set(db.recipes.flatMap(r=>Array.isArray(r.sourceDocumentIds)?r.sourceDocumentIds:[]));el.innerHTML=docs.sort((a,b)=>b.createdAt-a.createdAt).map(d=>`<div class="doc-row"><span class="doc-icon">📄</span><div class="doc-info"><strong>${esc(d.name)}</strong><small>${formatBytes(d.size)} · ${new Date(d.createdAt).toLocaleDateString("fr-FR")} · ${used.has(d.id)?db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(d.id)).length+" recette(s) associée(s)":"Non associé à une recette"}</small></div><div class="doc-actions"><select data-doc-link-select="${esc(d.id)}" aria-label="Choisir une recette à associer"><option value="">Associer à une recette…</option>${db.recipes.slice().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),"fr")).map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join("")}</select><button class="btn soft small" data-doc-link="${esc(d.id)}">Associer</button><button class="btn soft small" data-doc-open="${esc(d.id)}">Consulter</button><button class="btn line small" data-doc-delete="${esc(d.id)}">Supprimer</button></div></div>`).join("");empty.classList.toggle("hidden",docs.length>0);el.querySelectorAll("[data-doc-link]").forEach(b=>b.onclick=()=>{const id=b.dataset.docLink,select=el.querySelector('[data-doc-link-select="'+CSS.escape(id)+'"]'),recipe=db.recipes.find(r=>r.id===select?.value);if(!recipe){toast("Choisis d'abord une recette.");return}recipe.sourceDocumentIds=Array.isArray(recipe.sourceDocumentIds)?recipe.sourceDocumentIds:[];if(!recipe.sourceDocumentIds.includes(id))recipe.sourceDocumentIds.push(id);if(!save()){recipe.sourceDocumentIds=recipe.sourceDocumentIds.filter(x=>x!==id);return}renderDocumentLibrary();toast("PDF associé à « "+recipe.title+" ».")});
+ el.querySelectorAll("[data-doc-open]").forEach(b=>b.onclick=()=>openSourcePdf(b.dataset.docOpen));el.querySelectorAll("[data-doc-delete]").forEach(b=>b.onclick=async()=>{const id=b.dataset.docDelete;const count=db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(id)).length;const msg=count?`Ce PDF est associé à ${count} recette(s). Le supprimer retirera uniquement le document original, pas les recettes. Continuer ?`:"Supprimer définitivement ce PDF ?";if(!confirm(msg))return;try{await deleteSourcePdf(id);db.recipes.forEach(r=>{r.sourceDocumentIds=(r.sourceDocumentIds||[]).filter(x=>x!==id)});save();renderDocumentLibrary();if(active&&!$("detailModal").classList.contains("hidden"))detail(active);toast("Document supprimé.")}catch(e){toast("Impossible de supprimer ce document.")}})}catch(e){el.innerHTML="<p class='backuptext'>La bibliothèque de documents n’est pas accessible sur ce navigateur.</p>";empty.classList.add("hidden")}}
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1343,9 +1357,14 @@ function mergeDuplicateRecipes(idA,idB){
  const merged={...keep};
  for(const key of fields)if((merged[key]===undefined||merged[key]===null||merged[key]===""||merged[key]===0)&&remove[key]!==undefined&&remove[key]!==null&&remove[key]!=="")merged[key]=remove[key];
  for(const key of ["ingredients","steps","categories","tags","sourceUrls","sourceDocumentIds","gallery"])merged[key]=list(keep[key],remove[key]);
+ merged.cookedDates=[...new Set([...(Array.isArray(keep.cookedDates)?keep.cookedDates:[]),...(Array.isArray(remove.cookedDates)?remove.cookedDates:[])].map(Number).filter(Number.isFinite))].sort((x,y)=>x-y);
+ merged.image=keep.image||remove.image||"";
+ if(keep.image&&remove.image&&keep.image!==remove.image)merged.gallery=list(merged.gallery,[remove.image]);
+ merged.firstCookedAt=Math.min(Number(keep.firstCookedAt)||Infinity,Number(remove.firstCookedAt)||Infinity);
+ if(!Number.isFinite(merged.firstCookedAt))delete merged.firstCookedAt;
+ merged.lastCookedAt=Math.max(Number(keep.lastCookedAt)||0,Number(remove.lastCookedAt)||0,...merged.cookedDates);
  merged.categories=[...new Set([merged.category,...merged.categories].filter(Boolean))];
  merged.notes=[keep.notes,remove.notes].filter(Boolean).filter((v,i,arr)=>arr.indexOf(v)===i).join("\n\n");
- merged.image=keep.image||remove.image||"";
  merged.favorite=!!(keep.favorite||remove.favorite);
  merged.rating=Math.max(Number(keep.rating)||0,Number(remove.rating)||0);
  merged.created=Math.min(Number(keep.created)||Date.now(),Number(remove.created)||Date.now());
@@ -1603,8 +1622,66 @@ function handleIncomingShare(){
  setImportStatus("Contenu reçu depuis le menu Partager. Le lien original est conservé ; vérifiez ou lancez l’analyse pour compléter la fiche.");
  history.replaceState({},document.title,window.location.pathname);
 }
+
+function localRecipeQualityIssues(r){
+ const issues=[];
+ if(!String(r.title||"").trim())issues.push("Titre manquant");
+ if(!String(r.category||"").trim())issues.push("Catégorie non renseignée");
+ if(!Array.isArray(r.ingredients)||!r.ingredients.length)issues.push("Liste d’ingrédients absente");
+ if(!Array.isArray(r.steps)||!r.steps.length)issues.push("Étapes de préparation absentes");
+ if(!r.time)issues.push("Durée non renseignée");
+ if(!r.servings)issues.push("Nombre de portions absent");
+ if(Array.isArray(r.ingredients)&&r.ingredients.some(x=>/^(sel|poivre|huile|eau)$/i.test(String(x).trim())))issues.push("Un ingrédient semble indiqué sans quantité");
+ if(Array.isArray(r.steps)&&r.steps.length===1&&String(r.steps[0]).length<35)issues.push("Préparation très courte : vérifier si des étapes manquent");
+ return issues;
+}
+function runLocalQualityAudit(){
+ const out=$("qualityAuditResults"),status=$("qualityAuditStatus");
+ const rows=db.recipes.map(r=>({r,issues:localRecipeQualityIssues(r)})).filter(x=>x.issues.length);
+ out.innerHTML=rows.length?rows.map(x=>'<div class="bulk-item"><div style="flex:1"><strong>'+esc(x.r.title||"Recette sans titre")+'</strong><small>'+esc(x.issues.join(" · "))+'</small><button class="btn line small" data-quality-open="'+esc(x.r.id)+'">Ouvrir la fiche</button></div></div>').join(""):'<p class="subtle">Aucun problème évident détecté par le contrôle rapide.</p>';
+ out.querySelectorAll("[data-quality-open]").forEach(b=>b.onclick=()=>detail(b.dataset.qualityOpen));
+ status.textContent=rows.length+" fiche(s) à vérifier sur "+db.recipes.length+". Contrôle local indicatif : aucune donnée n’a été modifiée.";
+}
+async function runQualityAudit(){
+ if(!db.recipes.length){$("qualityAuditStatus").textContent="La bibliothèque ne contient aucune recette.";return}
+ if(!getGeminiKey()){$("qualityAuditStatus").textContent="Configure d’abord ta clé API Gemini dans les paramètres.";return}
+ const targets=db.recipes.filter(r=>localRecipeQualityIssues(r).length||!r.notes).slice(0,40);
+ if(!targets.length){$("qualityAuditStatus").textContent="Aucune fiche prioritaire à vérifier.";return}
+ if(!confirm("Envoyer "+targets.length+" fiche(s) à Gemini pour un contrôle qualité ? Cela peut consommer du quota. Les résultats seront uniquement des suggestions : aucune recette ne sera modifiée."))return;
+ const out=$("qualityAuditResults"),status=$("qualityAuditStatus");out.innerHTML="";let done=0,failed=0;
+ for(const r of targets){
+  status.textContent="Contrôle IA "+(done+failed+1)+"/"+targets.length+" : "+r.title;
+  const card=document.createElement("div");card.className="bulk-item";card.innerHTML="<div style='flex:1'><strong>"+esc(r.title||"Recette sans titre")+"</strong><small>Analyse IA en cours…</small></div>";out.appendChild(card);
+  try{
+   const prompt="Tu es un contrôleur qualité de fiches recettes. Vérifie uniquement les informations fournies. Signale les incohérences, informations manquantes, quantités suspectes, étapes ambiguës et éventuels risques de sécurité alimentaire. N'invente aucune donnée. Réponds en français avec trois rubriques : Points à vérifier, Améliorations possibles, Éléments impossibles à confirmer. Si rien ne pose problème, dis-le. Ne modifie jamais la recette.\n\n"+cookRecipeContext(r);
+   const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(getGeminiModel())+":generateContent?key="+encodeURIComponent(getGeminiKey());
+   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:650}})});
+   const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error?.message||"Erreur Gemini "+response.status);
+   const answer=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||"").join("\n").trim();if(!answer)throw new Error("Réponse IA vide");
+   const small=card.querySelector("small");small.textContent=answer;small.style.whiteSpace="pre-wrap";done++;
+  }catch(e){card.querySelector("small").textContent="Échec du contrôle : "+(e.message||"erreur inconnue");failed++;if(/quota|403|401|facturation/i.test(e.message||""))break}
+ }
+ status.textContent=done+" fiche(s) contrôlée(s), "+failed+" erreur(s). Les suggestions n’ont rien modifié dans le carnet.";
+}
+async function askGlobalCookAssistant(){
+ const question=$("globalCookQuestion").value.trim(),pantry=$("pantryIngredients").value.trim(),status=$("globalCookStatus"),result=$("globalCookResult");
+ if(!question){status.textContent="Écris d’abord ta demande.";return}
+ if(!getGeminiKey()){status.textContent="Configure d’abord ta clé API Gemini dans les paramètres.";return}
+ const button=$("globalCookSend");button.disabled=true;result.classList.add("hidden");status.textContent="L’assistant consulte ta bibliothèque…";
+ try{
+  const library=db.recipes.slice(0,80).map(r=>({title:r.title,category:r.category,ingredients:(r.ingredients||[]).slice(0,25),time:r.time,servings:r.servings}));
+  const prompt="Tu es un assistant culinaire francophone. Aide à choisir ou composer des repas. Priorise les recettes existantes de la bibliothèque quand elles conviennent, cite leur titre exact et distingue clairement les idées nouvelles des recettes enregistrées. Utilise les ingrédients disponibles si fournis. N'affirme jamais qu'une recette existe si elle n'est pas dans la liste. Pour les recettes nouvelles, indique les quantités, étapes, durée et portions avec prudence ; signale les hypothèses et allergènes possibles. Réponds de façon pratique et structurée. Ne modifie et n'enregistre aucune fiche.\n\nIngrédients disponibles : "+(pantry||"Non précisés")+"\n\nDemande : "+question+"\n\nBibliothèque (extrait de 80 recettes maximum) :\n"+JSON.stringify(library);
+  const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(getGeminiModel())+":generateContent?key="+encodeURIComponent(getGeminiKey());
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.45,maxOutputTokens:1300}})});
+  const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error?.message||"Erreur Gemini "+response.status);
+  const answer=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||"").join("\n").trim();if(!answer)throw new Error("Gemini n’a pas renvoyé de réponse.");
+  result.textContent=answer;result.classList.remove("hidden");status.textContent="Réponse générée. Vérifie les propositions avant de cuisiner.";
+ }catch(e){status.textContent="Impossible de générer une réponse : "+(e.message||"erreur inconnue")}
+ finally{button.disabled=false}
+}
+
 async function setup(){await load();fillCategories();render();renderMusePending();
-$("smartLibraryScan").onclick=smartLibraryScan;
+$("smartLibraryScan").onclick=smartLibraryScan;$("runQualityAudit").onclick=runQualityAudit;$("runLocalQualityAudit").onclick=runLocalQualityAudit;$("globalCookSend").onclick=askGlobalCookAssistant;$("globalCookClear").onclick=()=>{$("globalCookResult").textContent="";$("globalCookResult").classList.add("hidden");$("globalCookStatus").textContent="Réponse effacée."};
 $("generateMissingDishImages").onclick=generateMissingDishImages;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
 ["addHero","addFirst","addRecipes"].forEach(id=>$(id).onclick=addForm);
