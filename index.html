@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.1.0</title>
+<title>Carnet de Cuisine — V16.2.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -89,7 +89,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 @media(max-width:420px){.dictation-btn{width:40px;height:40px;flex-basis:40px;min-width:40px}.dictation-status{max-width:150px}}
 @keyframes dictationPulse{50%{opacity:.55}}
 .shop-listbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:12px 0}.shop-list-actions{display:flex;gap:6px;flex-wrap:wrap}.shop-list-actions .btn{padding:9px 10px}.shop-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;color:var(--muted);font-size:11px}.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.shop-tile{min-width:0;min-height:145px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 17px #263d3208;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px;cursor:pointer;color:var(--ink);position:relative}.shop-emoji{font-size:42px;line-height:1.2}.shop-tile strong{font-size:13px;text-align:center;line-height:1.25;overflow-wrap:anywhere}.shop-tile small{font-size:10px;color:var(--muted);text-align:center}.shop-tile.checked{opacity:.55;background:#edf2eb}.shop-tile.checked strong{text-decoration:line-through}.shop-state{font-size:9px;color:#52775d;font-weight:750}.shop-remove{position:absolute;right:5px;top:5px;border:0;background:#f5f5f1;color:#778477;border-radius:50%;width:26px;height:26px;font-size:16px}@media(max-width:720px){.shop-listbar{grid-template-columns:1fr}.shop-list-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.shop-list-actions .btn{font-size:10px;padding:9px 5px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-tile{min-height:132px}}.shop-category{margin:18px 0}.shop-category h3{font-size:13px;color:#607464;margin:0 0 9px;padding:0 2px}.shop-quantity{font-weight:750;color:#526b58!important;background:#edf3eb;border-radius:20px;padding:4px 8px}.shop-tile{gap:7px}.shop-tile small{line-height:1.3}.shop-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}.shop-source-toggle{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:11px;color:var(--muted);font-weight:650;cursor:pointer}.shop-source-toggle input{width:17px;height:17px;accent-color:var(--green);margin:0}.shop-filters{display:flex;gap:5px;flex-wrap:wrap}.shop-filter{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 11px;font-size:11px;color:var(--ink);font-weight:700}.shop-filter.active{background:#e8f0e7;border-color:#b8cdb8;color:#365b3d}.shop-search{width:min(220px,42%);min-width:120px;border:1px solid var(--line);border-radius:18px;padding:9px 12px;font-size:12px;background:#fff}.shop-tile-wrap{min-width:0}.shop-tile-wrap .shop-tile{width:100%;height:calc(100% - 27px)}.shop-tile-actions{display:flex;justify-content:center;gap:8px;margin-top:4px}.shop-item-menu{position:absolute;z-index:5;left:8px;right:8px;top:50%;transform:translateY(-15%);display:grid;gap:5px;padding:8px;background:#fff;border:1px solid #dce5d8;border-radius:13px;box-shadow:0 8px 26px #20362624}.shop-item-menu.hidden{display:none}.shop-item-menu button{border:0;border-radius:8px;background:#f1f5ee;color:#36543b;padding:10px 8px;text-align:left;font-size:12px;font-weight:700}.shop-item-menu .shop-menu-delete{background:#fbefed;color:#9b4c42}.shop-tile{touch-action:pan-y}.shop-tile-wrap.menu-open{z-index:6}.shop-tile-actions button{border:0;background:transparent;color:#718174;font-size:10px;padding:4px 5px;text-decoration:underline}.shop-tile-actions button:last-child{color:#a46b64}@media(max-width:520px){.shop-tools{align-items:stretch;flex-direction:column}.shop-search{width:100%;box-sizing:border-box}.shop-filters{display:grid;grid-template-columns:repeat(3,1fr)}.shop-filter{padding:9px 5px}}.shop-category h3{display:flex;align-items:center;gap:8px}.shop-category h3:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#91a98f}.shop-emoji{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#f6f7f1,#e9efe5);display:grid;place-items:center;font-size:36px}.shop-tile{border-color:#e6ebe3;background:linear-gradient(180deg,#fff,#fbfcf9)}.shop-tile.checked{background:#edf3eb;border-color:#cddbc9}.shop-tile-actions button{min-height:30px}.bulk-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin:7px 0}.bulk-item input{width:20px;height:20px}.bulk-item span{display:grid;gap:3px}.bulk-item small{font-size:11px;color:var(--muted)}
-/* V16.1.0 — liste de courses plus lisible */
+/* V16.2.0 — liste de courses plus lisible */
 .shop-listbar{background:#f1f4ee;border:1px solid #e2e9df;border-radius:14px;padding:12px}
 .shop-listbar>.field{min-width:0}.shop-list-actions{align-items:center}
 .shop-category{margin:20px 0 24px}.shop-category h3{font-size:14px;margin-bottom:11px}.shop-category h3 span{font:700 10px system-ui;background:#e8eee5;color:#58725c;padding:3px 8px;border-radius:20px}
@@ -107,7 +107,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 #quickForm{margin-top:14px}
 #openRecipeShopping{margin:0 0 4px}
 @media(max-width:520px){.shop-listbar{padding:10px}.shop-list-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-list-actions .btn{min-height:40px;font-size:10px}.shop-tile-wrap .shop-tile{min-height:132px}.shop-tile-actions{grid-template-columns:1fr}.shop-tile-actions button{min-height:35px}.shop-tools{padding:9px}.shop-summary{align-items:flex-start}}
-/* V16.1.0 — menu contextuel compact et mieux ancré */
+/* V16.2.0 — menu contextuel compact et mieux ancré */
 .shop-item-menu{position:fixed!important;z-index:50;display:grid;gap:6px;padding:7px;background:rgba(255,254,250,.98);border:1px solid #dfe7dc;border-radius:15px;box-shadow:0 12px 32px #20362630;backdrop-filter:blur(8px)}
 .shop-item-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;padding:9px 12px;border:0;border-radius:10px;text-align:left;white-space:nowrap;font-size:12px;font-weight:750;line-height:1.2}
 .shop-item-menu button:first-child{background:#edf3eb;color:#365b3d}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.1.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.2.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.1.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.2.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -1074,20 +1074,29 @@ function fileToBase64(file){
 }
 async function geminiGenerate(parts,model=getGeminiModel(),apiKey=getGeminiKey()){
  const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
- const response=await fetch(endpoint,{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({
-   contents:[{role:"user",parts}],
-   generationConfig:{temperature:0.15,responseMimeType:"application/json"}
-  })
- });
- const payload=await response.json().catch(()=>({}));
+ const requestBody=JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:0.15,responseMimeType:"application/json"}});
+ let response=null,payload={};
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:requestBody});
+  }catch(error){
+   if(attempt<2){await new Promise(resolve=>setTimeout(resolve,900*(attempt+1)));continue}
+   throw new Error("Connexion à Gemini interrompue après plusieurs tentatives. Vérifiez Internet puis reprenez l'analyse.");
+  }
+  if([500,502,503,504].includes(response.status)&&attempt<2){
+   await new Promise(resolve=>setTimeout(resolve,1200*(attempt+1)));
+   continue;
+  }
+  payload=await response.json().catch(()=>({}));
+  break;
+ }
+ if(!response)throw new Error("Gemini n'a pas répondu. Réessayez.");
  if(!response.ok){
   const msg=payload?.error?.message||`Erreur Gemini (${response.status}).`;
   if(response.status===400)throw new Error("Requête refusée par Gemini. Vérifiez la clé API, le modèle et le format du média. "+msg);
   if(response.status===401||response.status===403)throw new Error("Clé API refusée ou accès non autorisé. Vérifiez votre clé dans les paramètres Gemini.");
   if(response.status===429)throw new Error("Quota Gemini atteint ou trop de requêtes. Réessayez plus tard ou vérifiez les limites de votre compte Google AI Studio.");
+  if([500,502,503,504].includes(response.status))throw new Error("Les serveurs Gemini sont temporairement indisponibles. La file est conservée : relancez l'analyse plus tard.");
   throw new Error(msg);
  }
  const text=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
