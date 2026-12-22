@@ -143,7 +143,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <section class="view hidden" id="auditView"><div class="head"><div><p class="kicker">FIABILITÉ DE LA BIBLIOTHÈQUE</p><h2>Contrôle de la collection</h2></div></div><div class="importbox" style="margin-bottom:18px"><strong>① Repérer les doublons dans les recettes enregistrées</strong><p>Compare les titres, les ingrédients et les étapes de toutes les recettes. Aucune recette ne sera supprimée sans ta sélection et ta confirmation.</p><div class="media-actions"><button class="btn primary" id="scanDuplicates">Analyser toutes les recettes</button><button class="btn line" id="deleteSelectedDuplicates" disabled>Supprimer les doublons sélectionnés</button></div><div class="ocr-status" id="duplicateStatus">Aucune analyse lancée.</div><div id="duplicateResults" class="bulk-list"></div></div><div class="importbox"><strong>② Vérifier tes photos par rapport aux recettes déjà enregistrées</strong><p>Réimporte ici toutes tes photos. Gemini les lira une par une puis les comparera aux recettes du carnet. Les correspondances probables et les recettes qui semblent manquer seront séparées. Rien ne sera ajouté automatiquement.</p><label class="field">Choisir les photos à vérifier<input type="file" id="auditPhotoFiles" accept="image/*" multiple></label><div class="media-actions"><button class="btn primary" id="startPhotoAudit">Analyser et comparer les photos</button><button class="btn line" id="clearPhotoAudit">Effacer les résultats</button></div><div class="batch-progress"><div id="photoAuditProgress"></div></div><div class="ocr-status" id="photoAuditStatus">Aucune photo sélectionnée.</div><div id="photoAuditResults" class="bulk-list"></div></div></section>
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V11.5.3</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V11.7.0</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -1316,13 +1316,20 @@ const MUSE_FORMAT_PROMPT = "Réponds avec un JSON strict, sans bloc Markdown ni 
 function museStatus(message,error){const el=$("museImportStatus");el.textContent=message;el.classList.remove("hidden");el.classList.toggle("error",!!error)}
 function parseMusePayload(raw){
  let text=String(raw||"").trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,"");
+ if(!text)throw new Error("Le contenu JSON est vide.");
  const first=text.indexOf("{"),last=text.lastIndexOf("}");
  if(first>=0&&last>first)text=text.slice(first,last+1);
  const parsed=JSON.parse(text),items=Array.isArray(parsed)?parsed:(Array.isArray(parsed.recipes)?parsed.recipes:[parsed]);
+ if(items.length>500)throw new Error("Le lot dépasse 500 fiches. Sépare-le en plusieurs imports pour préserver les performances du téléphone.");
  const arr=v=>Array.isArray(v)?v.map(y=>String(y==null?"":y).trim()).filter(Boolean):typeof v==="string"?v.split(/\r?\n/).map(y=>y.trim()).filter(Boolean):[];
  return items.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)).map(x=>{
-  const source=validHttpUrl(x.sourceUrl||x.url||x.instagramUrl||"")||validHttpUrl($("museInboxUrl").value);
-  return {id:uid(),title:String(x.title||x.name||"").trim(),category:CATS.includes(x.category)?x.category:"Autres",categories:Array.isArray(x.categories)?x.categories.filter(c=>CATS.includes(c)):[],servings:Math.max(0,Number(x.servings)||0),time:String(x.time||x.totalTime||"").trim(),temperature:String(x.temperature||"").trim(),difficulty:String(x.difficulty||"").trim(),url:source,sourceUrls:source?[source]:[],ingredients:arr(x.ingredients),steps:arr(x.steps||x.instructions),notes:[String(x.notes||"").trim(),x.uncertainties?("Points à vérifier : "+String(x.uncertainties)):""].filter(Boolean).join("\n"),tags:arr(x.tags),receivedAt:Date.now(),sourceLabel:"Muse"};
+  const rawUrl=String(x.sourceUrl||x.url||x.instagramUrl||"").trim(),source=validHttpUrl(rawUrl)||validHttpUrl($("museInboxUrl").value);
+  const ingredients=arr(x.ingredients),steps=arr(x.steps||x.instructions);
+  const warnings=[];
+  if(!ingredients.length)warnings.push("Ingrédients manquants");
+  if(!steps.length)warnings.push("Étapes manquantes");
+  if(rawUrl&&!validHttpUrl(rawUrl))warnings.push("URL source invalide");
+  return {id:uid(),title:String(x.title||x.name||"").trim(),category:CATS.includes(x.category)?x.category:"Autres",categories:Array.isArray(x.categories)?x.categories.filter(c=>CATS.includes(c)):[],servings:Math.max(0,Number(x.servings)||0),time:String(x.time||x.totalTime||"").trim(),temperature:String(x.temperature||"").trim(),difficulty:String(x.difficulty||"").trim(),url:source,sourceUrls:source?[source]:[],ingredients,steps,notes:[String(x.notes||"").trim(),x.uncertainties?("Points à vérifier : "+String(x.uncertainties)):"",warnings.length?("Contrôle import : "+warnings.join(", ")):""].filter(Boolean).join("\n"),tags:arr(x.tags),receivedAt:Date.now(),sourceLabel:"Muse",validationWarnings:warnings};
  }).filter(x=>x.title);
 }
 function renderMusePending(){
@@ -1333,7 +1340,7 @@ function renderMusePending(){
   const steps=(r.steps||[]).slice(0,8).map(v=>"<li>"+esc(v)+"</li>").join("");
   const source=r.url?"<p class='muse-pending-meta'>Source : <a href='"+esc(r.url)+"' target='_blank' rel='noopener'>ouvrir le Reel Instagram ↗</a></p>":"";
   const note=r.notes?"<div class='muse-pending-note'>"+esc(r.notes)+"</div>":"";
-  return "<article class='muse-pending-card'><div class='muse-pending-head'><div><h3>"+esc(r.title||"Recette sans titre")+"</h3><div class='muse-pending-meta'>"+esc(r.category||"Autres")+" · "+(r.servings?esc(r.servings+" personnes"):"Portions non précisées")+" · "+esc(r.time||"Durée non précisée")+" · Reçue le "+new Date(r.receivedAt||Date.now()).toLocaleDateString("fr-FR")+"</div></div><span class='pill'>À relire</span></div><div class='muse-pending-content'><div><h4>Ingrédients ("+(r.ingredients||[]).length+")</h4><ul>"+ingredients+"</ul></div><div><h4>Préparation ("+(r.steps||[]).length+" étapes)</h4><ol>"+steps+"</ol></div></div>"+note+source+"<div class='muse-pending-actions'><button type='button' class='btn line small' data-muse-edit='"+esc(r.id)+"'>✎ Modifier</button><button type='button' class='btn soft small' data-muse-attach='"+esc(r.id)+"'>↗ Rattacher à une recette</button><button type='button' class='btn primary small' data-muse-approve='"+esc(r.id)+"'>✓ Valider et ajouter</button><button type='button' class='btn line small' data-muse-copy='"+esc(r.id)+"'>Copier la fiche JSON</button><button type='button' class='btn danger small' data-muse-reject='"+esc(r.id)+"'>Refuser</button></div></article>";
+  return "<article class='muse-pending-card'><div class='muse-pending-head'><div><h3>"+esc(r.title||"Recette sans titre")+"</h3><div class='muse-pending-meta'>"+esc(r.category||"Autres")+" · "+(r.servings?esc(r.servings+" personnes"):"Portions non précisées")+" · "+esc(r.time||"Durée non précisée")+" · Reçue le "+new Date(r.receivedAt||Date.now()).toLocaleDateString("fr-FR")+"</div></div><span class='pill'>"+(r.validationWarnings&&r.validationWarnings.length?"À compléter":"À relire")+"</span></div><div class='muse-pending-content'><div><h4>Ingrédients ("+(r.ingredients||[]).length+")</h4><ul>"+ingredients+"</ul></div><div><h4>Préparation ("+(r.steps||[]).length+" étapes)</h4><ol>"+steps+"</ol></div></div>"+note+source+"<div class='muse-pending-actions'><button type='button' class='btn line small' data-muse-edit='"+esc(r.id)+"'>✎ Modifier</button><button type='button' class='btn soft small' data-muse-attach='"+esc(r.id)+"'>↗ Rattacher à une recette</button><button type='button' class='btn primary small' data-muse-approve='"+esc(r.id)+"'>✓ Valider et ajouter</button><button type='button' class='btn line small' data-muse-copy='"+esc(r.id)+"'>Copier la fiche JSON</button><button type='button' class='btn danger small' data-muse-reject='"+esc(r.id)+"'>Refuser</button></div></article>";
  }).join("");
  list.querySelectorAll("[data-muse-edit]").forEach(b=>b.onclick=()=>editMusePending(b.dataset.museEdit));
  list.querySelectorAll("[data-muse-attach]").forEach(b=>b.onclick=()=>attachMusePending(b.dataset.museAttach));
@@ -1352,31 +1359,27 @@ function queueMuseRecipes(){
  try{
   const items=parseMusePayload($("museJsonInput").value);
   if(!items.length)throw new Error("Aucune recette avec un titre n’a été trouvée dans le JSON.");
-  const pending=Array.isArray(db.pendingMuseRecipes)?db.pendingMuseRecipes:[];
-  const recipes=Array.isArray(db.recipes)?db.recipes:[];
+  const pending=Array.isArray(db.pendingMuseRecipes)?db.pendingMuseRecipes:[],recipes=Array.isArray(db.recipes)?db.recipes:[];
   const knownUrls=new Set(),knownTitles=new Set();
   [...pending,...recipes].forEach(r=>{
    [r.url,...(Array.isArray(r.sourceUrls)?r.sourceUrls:[])].forEach(u=>{const key=museNormalizeUrl(u);if(key)knownUrls.add(key)});
    const title=museNormalizeTitle(r.title);if(title)knownTitles.add(title);
   });
-  const seenUrls=new Set(),seenTitles=new Set(),fresh=[];
-  let duplicateCount=0;
+  const seenUrls=new Set(),seenTitles=new Set(),fresh=[];let duplicateCount=0;
+  const batchId="muse-"+Date.now().toString(36),importedAt=Date.now();
   items.forEach(item=>{
    const urlKey=museNormalizeUrl(item.url),titleKey=museNormalizeTitle(item.title);
-   const duplicate=(urlKey&& (knownUrls.has(urlKey)||seenUrls.has(urlKey)))||(!urlKey&&titleKey&&(knownTitles.has(titleKey)||seenTitles.has(titleKey)))||(urlKey&&titleKey&&knownTitles.has(titleKey));
+   const duplicate=urlKey?(knownUrls.has(urlKey)||seenUrls.has(urlKey)):(titleKey&&(knownTitles.has(titleKey)||seenTitles.has(titleKey)));
    if(duplicate){duplicateCount++;return}
-   if(urlKey)seenUrls.add(urlKey);if(titleKey)seenTitles.add(titleKey);
-   item.importedAt=Date.now();item.importBatchId="muse-"+Date.now().toString(36);
-   fresh.push(item);
+   if(urlKey)seenUrls.add(urlKey);else if(titleKey)seenTitles.add(titleKey);
+   item.importedAt=importedAt;item.importBatchId=batchId;fresh.push(item);
   });
-  if(!fresh.length){
-   museStatus("Aucune nouvelle fiche importée : "+duplicateCount+" doublon(s) déjà présent(s) dans tes recettes ou ta file d’attente. Rien n’a été modifié.",false);
-   return;
-  }
+  if(!fresh.length){museStatus("Aucune nouvelle fiche importée : "+duplicateCount+" doublon(s) ignoré(s). Aucune donnée n’a été modifiée.",false);return}
   const old=pending.slice();db.pendingMuseRecipes=pending.concat(fresh);
   if(!save()){db.pendingMuseRecipes=old;return}
   $("museJsonInput").value="";$("museInboxUrl").value="";
-  museStatus(fresh.length+" nouvelle(s) fiche(s) placée(s) en attente · "+duplicateCount+" doublon(s) ignoré(s). Aucune recette n’a été ajoutée automatiquement.",false);
+  const incomplete=fresh.filter(x=>x.validationWarnings&&x.validationWarnings.length).length;
+  museStatus("Lot "+batchId+" : "+fresh.length+" fiche(s) en attente · "+duplicateCount+" doublon(s) ignoré(s) · "+incomplete+" fiche(s) à compléter. Rien n’a été ajouté à la bibliothèque.",false);
   renderMusePending();
  }catch(e){museStatus("Import impossible : "+(e.message||"JSON invalide."),true)}
 }
