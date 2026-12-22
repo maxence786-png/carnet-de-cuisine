@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V14.2.0</title>
+<title>Carnet de Cuisine — V14.3.0</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -74,11 +74,19 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 .muse-pending-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0}.muse-pending-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.muse-pending-head h3{font:700 18px Georgia,serif;margin:0 0 5px}.muse-pending-meta{font-size:10px;color:var(--muted);margin-bottom:9px}.muse-pending-content{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}.muse-pending-content h4{font-size:11px;margin:0 0 5px}.muse-pending-content ul,.muse-pending-content ol{font-size:11px;color:#667468;padding-left:18px;margin:0;line-height:1.6}.muse-pending-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muse-pending-note{font-size:11px;color:#778479;white-space:pre-wrap;margin-top:8px}@media(max-width:600px){.muse-pending-content{grid-template-columns:1fr}.muse-pending-head{display:block}}
 
 /* Dictée vocale globale V14.1 */
-.dictation-wrap{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
-.dictation-wrap>input,.dictation-wrap>textarea{flex:1;min-width:0;width:100%}
-.dictation-btn{flex:0 0 auto;min-width:42px;border:1px solid #d8e2d5;border-radius:9px;background:#edf3eb;color:#345b3e;font-size:17px;padding:5px 9px;cursor:pointer}
+.dictation-wrap{display:flex;align-items:center;gap:7px;width:100%;min-width:0;position:relative}
+.dictation-wrap>input{flex:1 1 auto;min-width:0;width:100%}
+.dictation-wrap>textarea{flex:1 1 auto;min-width:0;width:100%;padding-right:12px}
+.dictation-wrap.is-textarea{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:7px;row-gap:4px}
+.dictation-wrap.is-textarea>textarea{grid-column:1/-1;grid-row:1;min-height:90px}
+.dictation-wrap.is-textarea>.dictation-holder{grid-column:2;grid-row:2}
+.dictation-holder{display:flex;flex-direction:column;align-items:flex-end;flex:0 0 auto;min-width:42px}
+.dictation-btn{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;min-width:42px;border:1px solid #d8e2d5;border-radius:11px;background:#edf3eb;color:#345b3e;font-size:18px;padding:0;cursor:pointer;box-shadow:0 1px 2px #263d3209;touch-action:manipulation}
+.dictation-btn:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
 .dictation-btn.listening{background:#f8e5e1;border-color:#d99b90;color:#a33f35;animation:dictationPulse 1.2s infinite}
-.dictation-status{font-size:10px;color:#718174;margin:3px 0 0;line-height:1.35}
+.dictation-status{max-width:220px;font-size:10px;color:#718174;margin:3px 0 0;line-height:1.35;text-align:right}
+.dictation-wrap.is-textarea .dictation-status{max-width:min(70vw,360px)}
+@media(max-width:420px){.dictation-btn{width:40px;height:40px;flex-basis:40px;min-width:40px}.dictation-status{max-width:150px}}
 @keyframes dictationPulse{50%{opacity:.55}}
 </style>
 </head>
@@ -89,7 +97,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.2.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V14.3.0</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -1702,11 +1710,11 @@ function dictationTargetAllowed(el){
 function attachDictation(el){
  if(el.dataset.dictationReady||!dictationTargetAllowed(el))return;
  el.dataset.dictationReady="1";
- const wrap=document.createElement("div");wrap.className="dictation-wrap";
+ const wrap=document.createElement("div");wrap.className="dictation-wrap"+(el.tagName.toLowerCase()==="textarea"?" is-textarea":" is-input");
  el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
- const btn=document.createElement("button");btn.type="button";btn.className="dictation-btn";btn.textContent="🎙️";btn.title="Dicter en français";btn.setAttribute("aria-label","Dicter en français");
+ const btn=document.createElement("button");btn.type="button";btn.className="dictation-btn";btn.textContent="🎙️";btn.title="Dicter en français";btn.setAttribute("aria-label","Dicter dans ce champ");
  const status=document.createElement("div");status.className="dictation-status";status.hidden=true;
- const holder=document.createElement("div");holder.style.cssText="display:flex;flex-direction:column;flex:0 0 auto;min-width:42px";
+ const holder=document.createElement("div");holder.className="dictation-holder";
  holder.append(btn,status);wrap.appendChild(holder);
  btn.addEventListener("click",()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
