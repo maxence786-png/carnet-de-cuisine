@@ -392,7 +392,7 @@ function smartRecipeTags(recipe){
 
 async function generateDishImage(recipe){
  const key=getGeminiKey();if(!key)throw new Error("Configure d’abord ta clé API Gemini dans les paramètres.");
- const prompt="Create one photorealistic editorial food photograph of the finished dish described below. The attached PDF, if present, is a visual and recipe reference: use any visible dish photo to guide the plating, ingredients and appearance, but create a clean appetizing finished-dish photograph. If no photo is visible, infer the dish faithfully from the recipe. No text, no labels, no watermark, no collage. Natural food photography, realistic ingredients, tasteful simple table setting. Recipe title: "+(recipe.title||"Dish")+". Category: "+(recipe.category||"").+". Ingredients: "+(recipe.ingredients||[]).join("; ")+". Preparation: "+(recipe.steps||[]).slice(0,8).join("; ")+".";
+ const prompt="Create one photorealistic editorial food photograph of the finished dish described below. The attached PDF, if present, is a visual and recipe reference: use any visible dish photo to guide the plating, ingredients and appearance, but create a clean appetizing finished-dish photograph. If no photo is visible, infer the dish faithfully from the recipe. No text, no labels, no watermark, no collage. Natural food photography, realistic ingredients, tasteful simple table setting. Recipe title: "+(recipe.title||"Dish")+". Category: "+(recipe.category||"")+". Ingredients: "+(recipe.ingredients||[]).join("; ")+". Preparation: "+(recipe.steps||[]).slice(0,8).join("; ")+".";
  const parts=[{text:prompt}];
  const ids=Array.isArray(recipe.sourceDocumentIds)?recipe.sourceDocumentIds:[];
  for(const id of ids.slice(0,1)){
