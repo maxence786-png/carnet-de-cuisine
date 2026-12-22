@@ -422,7 +422,7 @@ async function generateMissingDishImages(){
  if(!targets.length){status.textContent="Toutes les recettes ont déjà au moins une photo.";return}
  if(!getGeminiKey()){status.textContent="Configure d’abord ta clé API Gemini dans les paramètres.";return}
  if(!confirm("Générer une image pour "+targets.length+" recette(s) sans photo ? La génération utilise le modèle Gemini image et peut entraîner une consommation de quota ou des frais selon ton compte Google AI. Les images seront enregistrées localement. Continuer ?"))return;
- button.disabled=true;let done=0,failed=0;
+ button.disabled=true;let done=0,failed=0;const failureDetails=[];
  try{
   for(const recipe of targets){
    status.textContent="Image "+(done+failed+1)+"/"+targets.length+" : "+recipe.title+"…";
@@ -433,12 +433,19 @@ async function generateMissingDishImages(){
     recipe.image=ref;recipe.imageGenerated=true;recipe.imageGeneratedAt=Date.now();
     if(!save()){recipe.image="";delete recipe.imageGenerated;delete recipe.imageGeneratedAt;await deletePhotoRef(ref);throw new Error("Sauvegarde locale impossible. Arrêt pour protéger les données.")}
     done++;
-   }catch(e){failed++;console.warn("Illustration non générée pour "+recipe.title,e);status.textContent="Échec pour "+recipe.title+" : "+(e.message||"erreur");if(/quota|accès|refuse|403|401|400|facturation/i.test(e.message||""))break}
+   }catch(e){
+    failed++;const reason=e?.message||String(e)||"Erreur inconnue";
+    failureDetails.push((recipe.title||"Recette sans titre")+": "+reason);
+    console.error("Illustration non générée pour "+recipe.title,e);
+    status.textContent="Échec pour "+recipe.title+" : "+reason;
+    if(/quota|accès|refuse|403|401|400|facturation|API key|not found|not supported/i.test(reason))break;
+   }
   }
  }finally{
   button.disabled=false;render();
-  status.textContent=done+" image(s) créée(s), "+failed+" échec(s). Les recettes restantes pourront être reprises en relançant l’action.";
-  toast(status.textContent);
+  const summary=done+" image(s) créée(s), "+failed+" échec(s).";
+  status.textContent=summary+(failureDetails.length?" Première erreur : "+failureDetails[0]:"")+(done+failed<targets.length?" Le traitement pourra être repris ultérieurement.":"");
+  toast(summary+(failureDetails.length?" Voir le détail dans le panneau Bibliothèque intelligente.":""));
  }
 }
 function smartLibraryScan(){
