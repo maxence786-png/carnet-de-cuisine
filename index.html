@@ -377,7 +377,7 @@ async function pdfBatchPut(item){const d=await openPdfBatchDB();return new Promi
 async function pdfBatchDelete(id){const d=await openPdfBatchDB();return new Promise((resolve,reject)=>{const tx=d.transaction(PDF_BATCH_STORE,"readwrite");tx.objectStore(PDF_BATCH_STORE).delete(id);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{d.close();reject(tx.error)}})}
 function normalizeExtractedRecipe(raw){
  const r=raw&&typeof raw==="object"?raw:{};
- const clean=v=>String(v??"").replace(/\\s+/g," ").trim();
+ const clean=v=>String(v??"").replace(/\s+/g," ").trim();
  const ingredients=normalizeTextList(r.ingredients).map(clean).filter(Boolean);
  const steps=normalizeTextList(r.steps).map(clean).filter(Boolean);
  const title=clean(r.title),warnings=[],missing=normalizeTextList(r.missing).map(clean).filter(Boolean);
