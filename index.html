@@ -977,15 +977,28 @@ async function protectGeminiVault(){
 }
 async function unlockGeminiVault(){
  const password=$("geminiVaultPassword").value,raw=localStorage.getItem(GEMINI_VAULT_STORAGE);
- if(!raw){settingsStatus("Aucune protection n’est configurée. Activez d’abord un mot de passe.",true);return}
- if(!password){settingsStatus("Saisissez votre mot de passe.",true);return}
+ if(!raw){settingsStatus("Aucune protection n’est configurée. La clé protégée est introuvable dans ce navigateur.",true);return}
+ if(!password){settingsStatus("Saisissez votre mot de passe de protection.",true);return}
+ settingsStatus("Vérification du mot de passe en cours…");
+ updateVaultState("Déverrouillage en cours…");
  try{
-  const record=JSON.parse(raw),key=await deriveVaultKey(password,b64ToBytes(record.salt));
+  const record=JSON.parse(raw);
+  if(!record.salt)throw new Error("Données de protection incomplètes (sel manquant).");
+  const key=await deriveVaultKey(password,b64ToBytes(record.salt));
   const value=await decryptVaultValue(record,key);
-  geminiCryptoKey=key;unlockedGeminiKey=value;$("geminiApiKey").value=value;$("geminiVaultPassword").value="";
-  updateVaultState("Clé déverrouillée en mémoire. Elle sera reverrouillée au rechargement ou avec le bouton Verrouiller.");
-  settingsStatus("Clé Gemini déverrouillée.");
- }catch(e){geminiCryptoKey=null;unlockedGeminiKey="";settingsStatus("Mot de passe incorrect ou données chiffrées illisibles.",true)}
+  if(typeof value!=="string")throw new Error("La clé déchiffrée est invalide.");
+  geminiCryptoKey=key;unlockedGeminiKey=value;
+  $("geminiApiKey").value=value;
+  $("geminiApiKey").type="text";
+  $("toggleApiKey").textContent="Masquer";
+  $("geminiVaultPassword").value="";
+  updateVaultState(value?"Protection déverrouillée. La clé est chargée dans le champ « Clé API Gemini ».":"Protection déverrouillée, mais aucune clé API n’était enregistrée dans le coffre.");
+  settingsStatus(value?"Déverrouillage réussi : ta clé Gemini est maintenant chargée.":"Déverrouillage réussi, mais le coffre ne contient pas de clé API.",!value);
+ }catch(e){
+  geminiCryptoKey=null;unlockedGeminiKey="";
+  updateVaultState("Déverrouillage impossible. Vérifie le mot de passe et réessaie.");
+  settingsStatus("Échec du déverrouillage : "+(e.message||"mot de passe incorrect ou données illisibles."),true);
+ }
 }
 function lockGeminiVault(){
  unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";$("geminiVaultPassword").value="";
