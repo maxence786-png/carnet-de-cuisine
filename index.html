@@ -405,14 +405,14 @@ async function generateDishImage(recipe){
  }
  const model="gemini-3.1-flash-image";
  const endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
- const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:"4:3",imageSize:"1K"},thinkingConfig:{thinkingLevel:"MINIMAL"}}})});
+ const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:"4:3",imageSize:"1K"},thinkingConfig:{thinkingLevel:"MINIMAL"}}})});
  const payload=await response.json().catch(()=>({}));
  if(!response.ok){const msg=payload?.error?.message||"Erreur Gemini ("+response.status+").";if(response.status===401||response.status===403)throw new Error("Gemini refuse l’accès au modèle de génération d’images. Vérifie l’accès et la facturation de ta clé API.");if(response.status===429)throw new Error("Quota ou limite Gemini atteint. Reprends plus tard.");throw new Error(msg)}
  const partsOut=(payload.candidates||[]).flatMap(c=>c.content?.parts||[]);
  const imagePart=partsOut.find(p=>p.inlineData?.data||p.inline_data?.data);
  const data=imagePart?.inlineData?.data||imagePart?.inline_data?.data;
  const mime=imagePart?.inlineData?.mimeType||imagePart?.inline_data?.mime_type||"image/png";
- if(!data)throw new Error("Gemini n’a renvoyé aucune image. Le modèle image n’est peut-être pas disponible pour cette clé.");
+ if(!data){const explanation=partsOut.map(p=>p.text||"").filter(Boolean).join(" ").trim();throw new Error(explanation?"Gemini a répondu sans image : "+explanation:"Gemini n’a renvoyé aucune image. Vérifie que le modèle image est autorisé pour cette clé API.");}
  const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
  return new Blob([bytes],{type:mime});
 }
