@@ -1,108 +1,23 @@
-CARNET DE CUISINE — V9.6
+CARNET DE CUISINE — V16.5.0
 
-NOUVEAUTÉ V9.6 — ONGLET « À DÉCOUVRIR »
-- Nouvel onglet dédié aux recettes jamais réalisées.
-- Recherche, filtre par catégorie et tri (date d’ajout, nom, note, durée).
-- Compteur des recettes à découvrir et du nombre total de recettes.
-- Ouvrir une fiche depuis cet onglet permet de valider une réalisation ; la recette disparaît automatiquement de la liste « À découvrir » après enregistrement.
-- Les réalisations, dates et compteurs restent enregistrés dans la fiche de chaque recette.
+Version de stabilisation et de fiabilisation.
 
-CARNET DE CUISINE — V9.6
+CORRECTIONS V16.5.0
+- Ajout du champ de recherche réellement relié à la liste de courses.
+- Correction du démarrage : le champ de recherche de courses manquant empêchait la fin du branchement des événements.
+- Sauvegarde complète : recettes, listes de courses, menus, boîte Muse, historique Muse, photos IndexedDB et PDF originaux.
+- Restauration compatible avec les anciennes sauvegardes ; les champs absents sont initialisés sans effacer les médias locaux déjà présents.
+- Photos et PDF restaurés avec leurs identifiants d'origine afin de conserver les liens des fiches.
+- Vidage atomique de la file PDF et invalidation des réponses d'analyse arrivant après un vidage.
+- Cache PWA renouvelé.
 
-NOUVEAUTÉS V9.6 — SUIVI DES RECETTES RÉALISÉES
-- Importation simultanée d'un grand nombre de photos depuis la galerie ou les fichiers.
-- File d'attente persistante enregistrée dans IndexedDB, indépendante de la navigation entre les rubriques.
-- Analyse séquentielle photo par photo avec Gemini Flash-Lite pour limiter la taille des requêtes.
-- Compression et redimensionnement des images avant analyse.
-- Progression, états en attente / terminés / erreurs, reprise et relance des erreurs.
-- Sélection multiple des recettes détectées et importation groupée avec leur photo d'origine.
-- Possibilité de corriger le titre avant validation.
-- Une même photo peut produire plusieurs recettes distinctes, chacune avec sa propre case de sélection et sa fiche indépendante.
-- Les PDF et documents sont systématiquement analysés pour détecter toutes les recettes distinctes ; les fiches créées restent liées au PDF original.
-- L’analyse depuis une fiche peut aussi détecter plusieurs recettes sur les médias transmis et ouvrir la validation groupée.
-
-LIMITES SANS SERVEUR
-- L'analyse continue tant que le navigateur laisse la page active, y compris pendant la navigation dans les rubriques de l'application.
-- Android/Chrome peut suspendre JavaScript lorsque l'application passe en arrière-plan ou est fermée. Les tâches et résultats sont conservés localement ; après réouverture, ouvrir « Importer plusieurs photos » puis appuyer sur « Lancer / reprendre l'analyse ».
-- Le traitement n'est donc pas garanti lorsque l'application est complètement fermée.
-- Une photo est analysée par requête. Pour environ 1 000 photos, prévoir un traitement long et tenir compte des quotas Gemini. En cas de quota, la file est conservée et peut être reprise plus tard.
-- Les photos en attente occupent de l'espace sur l'appareil. Ne videz pas les données du navigateur pendant l'importation.
-
-FONCTIONNALITÉS CONSERVÉES
-- Recettes, catégories, favoris, menus et liste de courses.
-- Recherche avancée, filtres combinés et tri de la V8.8.
-- Assistant de cuisine Gemini de la V8.9.
-- Import de recettes depuis texte, lien, photos, vidéo et documents.
-- Galerie de photos, bibliothèque des PDF et sauvegardes JSON.
-- Clé de stockage des recettes conservée : carnetCuisine_v3.
-- Photos et documents existants conservés dans leurs bases IndexedDB respectives.
-
-INSTALLATION SUR GITHUB PAGES
-1. Exporte une sauvegarde JSON depuis l'application.
-2. Ouvre le dépôt GitHub maxence786-png/carnet-de-cuisine, branche main.
-3. Décompresse ce ZIP et ajoute/remplace TOUS les fichiers du dossier Carnet_de_Cuisine_V9_3_1 à la racine du dépôt (pas dans un sous-dossier).
-4. Vérifie que index.html, sw.js, manifest.webmanifest et les icônes sont au même niveau.
-5. Valide les modifications avec Commit changes et attends le déploiement GitHub Pages.
-6. Rouvre le site. Si tu utilises l'application installée, ferme-la puis relance-la.
-
-À SAVOIR
-- Les recettes restent locales au navigateur. La clé Gemini est conservée localement et n'est pas incluse dans les sauvegardes.
-- Les files d’importation photo et PDF sont stockées séparément dans IndexedDB ; elles ne sont pas incluses dans les sauvegardes de recettes. Les PDF déjà ajoutés à la bibliothèque documentaire sont, eux, inclus dans la sauvegarde.
-- Aucun serveur n'est utilisé et aucune synchronisation entre appareils n'est ajoutée.
-
-VÉRIFICATIONS
-- Syntaxe JavaScript vérifiée avec Node.js.
-- Identifiants HTML vérifiés pour l'absence de doublons.
-- Archive ZIP vérifiée.
-- Le fonctionnement Gemini et l'importation réelle de photos restent à tester sur le téléphone après installation.
-
-
-Nouveautés V9.6 : correction de la reprise et de l’import en plusieurs passages des photos ; pagination de la file photo ; conservation des recettes non cochées pour un import ultérieur ; import en lot de plusieurs PDF avec analyse séquentielle, pause/reprise et validation séparée des recettes ; bouton « Valider et importer » pour les PDF simples et multiples.
-
-
-SUIVI DES RECETTES RÉALISÉES
-- Bouton « Valider une réalisation » dans chaque fiche recette.
-- Compteur du nombre de fois où chaque recette a été préparée, avec date de chaque réalisation.
-- Rubrique « Suivi cuisine » : recettes jamais réalisées, déjà réalisées, recherche et tris par fréquence.
-- Statistiques : nombre de recettes testées, jamais réalisées et total des préparations.
-- Les réalisations sont conservées dans les données de chaque recette et incluses dans les sauvegardes JSON.
-
-INFORMATIONS DE VERSION V9.6
-- Correction du blocage « r.missing.join is not a function » : les champs de vérification et de pages acceptent désormais une liste, du texte ou une valeur absente.
-- Version affichée et cache mis à jour en V9.6.
-
-CARNET DE CUISINE — V9.6
-
-NOUVEAUTÉS
-- Détection de doublons avant l'enregistrement manuel et avant les imports groupés depuis les photos, PDF et sources multiples.
-- La comparaison tient compte du titre, des ingrédients et des étapes. En cas de correspondance probable, l'application demande confirmation avant de poursuivre : annulez pour éviter le doublon, ou confirmez si les recettes sont réellement différentes.
-- Dans l'onglet Documents, le bouton « Réexaminer tous les PDF enregistrés » remet les PDF déjà conservés dans la file d'analyse, sans créer une seconde copie du document original.
-- Les recettes extraites des PDF réexaminés sont comparées au carnet avant importation.
-- Pour vérifier à nouveau des photos, sélectionnez-les à nouveau dans « Importer plusieurs photos » : elles seront comparées à la bibliothèque avant validation.
-
-CONSERVATION DES DONNÉES
-- La base locale existante carnetCuisine_v3 est conservée.
-- Les photos, documents PDF, favoris, menus et suivis de réalisations ne sont pas réinitialisés.
-- Faites une sauvegarde JSON avant toute mise à jour.
+IMPORTANT — SAUVEGARDE
+- Effectuer une sauvegarde complète avant toute opération importante.
+- Les sauvegardes peuvent être volumineuses si la bibliothèque contient beaucoup de photos ou de PDF.
+- Conserver une copie du fichier JSON sur un autre support.
+- Les anciennes sauvegardes peuvent ne pas contenir les photos.
 
 LIMITES
-- La détection est une aide à la décision fondée sur la similarité du titre, des ingrédients et des étapes ; elle peut signaler des variantes proches. Vérifiez la proposition avant de confirmer.
-- La réanalyse des PDF nécessite Gemini et une connexion Internet. Les fichiers restent stockés localement.
-
-CARNET DE CUISINE — V9.6
-
-NOUVEAUTÉS
-- Détection de doublons avant l'enregistrement manuel et avant les imports groupés depuis les photos, PDF et sources multiples.
-- La comparaison tient compte du titre, des ingrédients et des étapes. En cas de correspondance probable, l'application demande confirmation avant de poursuivre : annulez pour éviter le doublon, ou confirmez si les recettes sont réellement différentes.
-- Dans l'onglet Documents, le bouton « Réexaminer tous les PDF enregistrés » remet les PDF déjà conservés dans la file d'analyse, sans créer une seconde copie du document original.
-- Les recettes extraites des PDF réexaminés sont comparées au carnet avant importation.
-- Pour vérifier à nouveau des photos, sélectionnez-les à nouveau dans « Importer plusieurs photos » : elles seront comparées à la bibliothèque avant validation.
-
-CONSERVATION DES DONNÉES
-- La base locale existante carnetCuisine_v3 est conservée.
-- Les photos, documents PDF, favoris, menus et suivis de réalisations ne sont pas réinitialisés.
-- Faites une sauvegarde JSON avant toute mise à jour.
-
-LIMITES
-- La détection est une aide à la décision fondée sur la similarité du titre, des ingrédients et des étapes ; elle peut signaler des variantes proches. Vérifiez la proposition avant de confirmer.
-- La réanalyse des PDF nécessite Gemini et une connexion Internet. Les fichiers restent stockés localement.
+- Les analyses Gemini, la lecture de sites externes et certaines importations nécessitent Internet.
+- Les données sont stockées localement dans le navigateur ; sans synchronisation serveur, chaque appareil possède sa propre bibliothèque.
+- Android peut suspendre les analyses en arrière-plan ; les files enregistrées localement peuvent être reprises après réouverture.
