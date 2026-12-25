@@ -921,6 +921,7 @@ async function importBackup(file){
    documentCount++;
   }
   const nextDb={recipes:d.recipes,shopping:d.shopping,shoppingLists:Array.isArray(d.shoppingLists)?d.shoppingLists:[],activeShoppingListId:d.activeShoppingListId||"",plan:d.plan&&typeof d.plan==="object"?d.plan:{},pendingMuseRecipes:Array.isArray(d.pendingMuseRecipes)?d.pendingMuseRecipes:[],museImportHistory:Array.isArray(d.museImportHistory)?d.museImportHistory:[]};
+  for(const recipe of nextDb.recipes)await prepareRecipePhotos(recipe);
   const previousDb=db;db=nextDb;ensureShoppingLists();
   if(!save()){db=previousDb;throw new Error("Les médias ont été restaurés, mais les données du carnet n'ont pas pu être enregistrées. Libérez de l'espace puis réessayez.")}
   render();renderDocumentLibrary();renderMusePending();close("backupModal");
@@ -980,7 +981,7 @@ function parseOcrIntoForm(raw){
 
 async function analyzeMedia(){
  if(!mediaItems.length){setOcrStatus("Ajoutez au moins une photo ou capture, ou capturez une image de la vidéo.",true);return}
- $("analyzeMedia").disabled=true;
+ const analyzeButton=$("analyzeMedia");if(analyzeButton)analyzeButton.disabled=true;
  try{
   setOcrStatus("Chargement du moteur de lecture de texte…");
   let worker=await loadOcrWorker(),all=[];
@@ -994,7 +995,7 @@ async function analyzeMedia(){
   let parsed=parseOcrIntoForm(raw);
   setOcrStatus(parsed?"Texte extrait et champs préremplis. Vérifiez et corrigez les ingrédients et les étapes avant d'enregistrer. Le texte brut est aussi conservé dans le champ d'import.":"Texte détecté, mais les rubriques n'ont pas été identifiées. Le texte complet est placé dans le champ d'import : vous pouvez le corriger puis relancer l'analyse.");
  }catch(e){setOcrStatus(e.message||"Erreur pendant la lecture des médias.",true)}
- finally{$("analyzeMedia").disabled=false}
+ finally{if(analyzeButton)analyzeButton.disabled=false}
 }
 function dataUrlToBlob(dataUrl){
  const [head,b64]=dataUrl.split(",");
