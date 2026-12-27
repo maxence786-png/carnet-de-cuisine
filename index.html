@@ -978,9 +978,18 @@ async function importBackup(file){
    });
    stagedDocs.push(id);
   }
-  for(const recipe of nextDb.recipes)await prepareRecipePhotos(recipe);
-  const newPhotos=await getAllStoredPhotos();
-  for(const item of newPhotos)if(!oldPhotoIds.has(item.id)&&!stagedPhotos.includes(item.id))stagedPhotos.push(item.id);
+  for(const recipe of nextDb.recipes){
+   const storeLegacyPhoto=async value=>{
+    if(typeof value!=="string"||!value.startsWith("data:image/"))return value;
+    const ref=await storePhotoDataUrl(value),id=ref.slice(PHOTO_REF.length);
+    if(!oldPhotoIds.has(id)&&!stagedPhotos.includes(id))stagedPhotos.push(id);
+    return ref;
+   };
+   recipe.image=await storeLegacyPhoto(recipe.image);
+   if(Array.isArray(recipe.gallery)){
+    for(let index=0;index<recipe.gallery.length;index++)recipe.gallery[index]=await storeLegacyPhoto(recipe.gallery[index]);
+   }
+  }
   previousDb=db;
   db=nextDb;
   ensureShoppingLists();
