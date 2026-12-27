@@ -264,6 +264,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
    <label class="field">Étiquettes personnelles<input id="tags" placeholder="Rapide, famille, hiver…"></label>
    <label class="field full">Notes<textarea id="notes" rows="2" placeholder="À refaire avec un peu plus d'épices…"></textarea></label>
    <label class="field full">Photo de la recette<input id="imageFile" type="file" accept="image/*"><small>Photo compressée automatiquement pour limiter l'espace utilisé.</small></label>
+   <label class="field full">PDF de la recette<input id="recipePdfFiles" type="file" accept="application/pdf,.pdf" multiple><small>Ajoutez le PDF original de la recette. Il sera conservé dans la bibliothèque de documents et lié à cette fiche, comme les photos. Vous pourrez le consulter depuis la recette.</small><span id="recipePdfStatus" class="subtle" aria-live="polite"></span></label>
   </div>
   <div class="formactions"><button type="button" class="btn line" data-close="recipeModal">Annuler</button><button class="btn primary">Enregistrer la recette</button></div>
  </form>
@@ -571,9 +572,9 @@ renderShop();renderPlan()}
 
 function markCooked(id){let r=db.recipes.find(x=>x.id===id);if(!r)return;if(!Array.isArray(r.cookedDates))r.cookedDates=[];r.cookedDates.push(Date.now());if(!save()){r.cookedDates.pop();return}render();if(active===id)detail(id);toast("Réalisation enregistrée !")}
 function fav(id){let r=db.recipes.find(x=>x.id===id);if(r){r.favorite=!r.favorite;save();render();if(active===id)$("dFav").textContent=r.favorite?"♥ Dans les favoris":"♡ Favori"}}
-function resetForm(){pendingSourceDocumentId=null;lastAIOriginalParts=null;lastAIResult=null;$("recipeForm").reset();Array.from($("categories").options).forEach(o=>o.selected=false);importedImage="";existingGallery=[];aiMainPhotoIndex=null;$("urlStatus")?.classList.add("hidden");$("aiStatus")?.classList.add("hidden");$("aiReport")?.classList.add("hidden");$("editId").value="";$("servings").value="";$("formTitle").textContent="Ajouter une recette"}
+function resetForm(){pendingSourceDocumentId=null;lastAIOriginalParts=null;lastAIResult=null;$("recipeForm").reset();if($("recipePdfStatus"))$("recipePdfStatus").textContent="";Array.from($("categories").options).forEach(o=>o.selected=false);importedImage="";existingGallery=[];aiMainPhotoIndex=null;$("urlStatus")?.classList.add("hidden");$("aiStatus")?.classList.add("hidden");$("aiReport")?.classList.add("hidden");$("editId").value="";$("servings").value="";$("formTitle").textContent="Ajouter une recette"}
 function addForm(){resetForm();clearMedia();open("recipeModal")}
-function editForm(id){let r=db.recipes.find(x=>x.id===id);if(!r)return;close("detailModal");resetForm();clearMedia();$("editId").value=r.id;$("title").value=r.title;$("category").value=r.category;Array.from($("categories").options).forEach(o=>o.selected=Array.isArray(r.categories)?(r.categories.includes(o.value)&&o.value!==r.category):false);$("servings").value=r.servings||"";$("time").value=r.time||"";$("temperature").value=r.temperature||"";$("difficulty").value=r.difficulty||"";$("url").value=r.url||"";$("sourceUrls").value=(r.sourceUrls||[]).filter(x=>x!==r.url).join("\n");$("ingredients").value=(r.ingredients||[]).join("\n");$("steps").value=(r.steps||[]).join("\n");$("rating").value=r.rating||"";$("tags").value=(r.tags||[]).join(", ");$("notes").value=r.notes||"";existingGallery=[...(r.image?[r.image]:[]),...(Array.isArray(r.gallery)?r.gallery:[])].slice(0,6);aiMainPhotoIndex=null;renderMediaPreview();$("formTitle").textContent="Modifier la recette";open("recipeModal")}
+function editForm(id){let r=db.recipes.find(x=>x.id===id);if(!r)return;close("detailModal");resetForm();clearMedia();$("editId").value=r.id;$("title").value=r.title;$("category").value=r.category;Array.from($("categories").options).forEach(o=>o.selected=Array.isArray(r.categories)?(r.categories.includes(o.value)&&o.value!==r.category):false);$("servings").value=r.servings||"";$("time").value=r.time||"";$("temperature").value=r.temperature||"";$("difficulty").value=r.difficulty||"";$("url").value=r.url||"";$("sourceUrls").value=(r.sourceUrls||[]).filter(x=>x!==r.url).join("\n");$("ingredients").value=(r.ingredients||[]).join("\n");$("steps").value=(r.steps||[]).join("\n");$("rating").value=r.rating||"";$("tags").value=(r.tags||[]).join(", ");$("notes").value=r.notes||"";existingGallery=[...(r.image?[r.image]:[]),...(Array.isArray(r.gallery)?r.gallery:[])].slice(0,6);aiMainPhotoIndex=null;renderMediaPreview();if($("recipePdfStatus"))$("recipePdfStatus").textContent=(r.sourceDocumentIds||[]).length?((r.sourceDocumentIds||[]).length+" PDF déjà associé(s) à cette recette. Les nouveaux PDF seront ajoutés sans supprimer les anciens."):"Aucun PDF associé pour le moment."; $("formTitle").textContent="Modifier la recette";open("recipeModal")}
 function compressImage(file){return new Promise((resolve,reject)=>{let rd=new FileReader();rd.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.76))};img.onerror=reject;img.src=rd.result};rd.onerror=reject;rd.readAsDataURL(file)})}
 async function submitRecipe(e){
  e.preventDefault();
@@ -593,11 +594,19 @@ async function submitRecipe(e){
   if(manual){const m=await compressImage(manual);all=[m,...all.filter(x=>x!==m)].slice(0,6);data.image=m}
   else if(all.length){const chosen=Number.isInteger(aiMainPhotoIndex)&&aiMainPhotoIndex>=0&&aiMainPhotoIndex<all.length?aiMainPhotoIndex:0;data.image=all[chosen]}
   data.gallery=all.filter(x=>x!==data.image);
+  const pdfFiles=Array.from($("recipePdfFiles")?.files||[]);
+  for(const pdf of pdfFiles){
+   if(!(pdf.type==="application/pdf"||/\.pdf$/i.test(pdf.name)))throw new Error("Le fichier « "+pdf.name+" » n'est pas un PDF.");
+   const documentId=await putSourcePdf(pdf);
+   if(!Array.isArray(data.sourceDocumentIds))data.sourceDocumentIds=[];
+   data.sourceDocumentIds.push(documentId);
+  }
+  data.sourceDocumentIds=[...new Set(data.sourceDocumentIds||[])];
   await prepareRecipePhotos(data);
   if(old)db.recipes=db.recipes.map(x=>x.id===id?data:x);else db.recipes.push(data);
   if(!save()){db.recipes=previousRecipes;return}
   importedImage="";existingGallery=[];aiMainPhotoIndex=null;close("recipeModal");clearMedia();render();toast(old?"Recette modifiée.":"Recette ajoutée au carnet.")
- }catch(err){toast("Impossible de lire ou compresser une image.")}
+ }catch(err){toast(err?.message||"Impossible d’enregistrer les médias de la recette.")}
 }
 
 // V5 — Analyse d'import centralisée. Ne remplace jamais un champ déjà renseigné.
