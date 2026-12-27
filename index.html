@@ -932,7 +932,7 @@ async function importBackup(file){
     if(!item||typeof item.id!=="string"||!item.id.trim()||typeof item.data!=="string")throw new Error("Un élément de la bibliothèque "+label+" est incomplet.");
     if(ids.has(item.id))throw new Error("La sauvegarde contient un identifiant de "+label+" en double.");
     ids.add(item.id);
-    if(type==="image"?!/^data:image\\/[a-zA-Z0-9.+-]+;base64,/.test(item.data):!/^data:application\\/pdf;base64,/.test(item.data))throw new Error("Un fichier de la bibliothèque "+label+" n'a pas le bon format.");
+    if(type==="image"?!/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(item.data):!/^data:application\/pdf;base64,/.test(item.data))throw new Error("Un fichier de la bibliothèque "+label+" n'a pas le bon format.");
     dataUrlToBlob(item.data);
    }
   };
@@ -940,7 +940,7 @@ async function importBackup(file){
   validateMedia(documents,"pdf","PDF");
   const nextDb={recipes:d.recipes,shopping:d.shopping,shoppingLists:Array.isArray(d.shoppingLists)?d.shoppingLists:[],activeShoppingListId:d.activeShoppingListId||"",plan:d.plan&&typeof d.plan==="object"&&!Array.isArray(d.plan)?d.plan:{},pendingMuseRecipes:Array.isArray(d.pendingMuseRecipes)?d.pendingMuseRecipes:[],museImportHistory:Array.isArray(d.museImportHistory)?d.museImportHistory:[]};
   for(const recipe of nextDb.recipes)await prepareRecipePhotos(recipe);
-  if(!confirm("Remplacer le carnet actuel par cette sauvegarde ?\\n\\nLes recettes, menus, listes, photos et PDF seront restaurés."))return;
+  if(!confirm("Remplacer le carnet actuel par cette sauvegarde ?\n\nLes recettes, menus, listes, photos et PDF seront restaurés."))return;
   let photoCount=0,documentCount=0;
   for(const item of photos)if(await restoreStoredPhoto(item))photoCount++;
   for(const item of documents){
