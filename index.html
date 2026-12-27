@@ -346,7 +346,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 <div class="modalbg hidden" id="pdfViewerModal"><section class="modal pad" style="width:min(1000px,100%);height:min(92vh,900px);display:flex;flex-direction:column">
  <div class="modalhead"><div><p class="kicker">DOCUMENT ORIGINAL</p><h2 id="pdfViewerTitle">Consulter le PDF</h2></div><button class="close" id="pdfViewerClose">×</button></div>
  <div class="pdf-frame-wrap"><iframe id="pdfFrame" title="Document PDF original"></iframe></div>
- <div class="formactions"><a class="btn line" id="pdfDownload" download>Télécharger le PDF</a><button class="btn primary" id="pdfViewerClose2">Fermer</button></div>
+ <div class="formactions"><a class="btn soft" id="pdfOpenExternal" target="_blank" rel="noopener noreferrer">Ouvrir dans un nouvel onglet</a><a class="btn line" id="pdfDownload" download>Télécharger le PDF</a><button class="btn primary" id="pdfViewerClose2">Fermer</button></div><p class="subtle">Si l’aperçu ne s’affiche pas dans l’application, utilisez « Ouvrir dans un nouvel onglet » pour lire le document avec le lecteur PDF du téléphone.</p>
  </section></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -432,7 +432,7 @@ async function deleteSourcePdf(id){const d=await openDocumentDB();return new Pro
 function blobToDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
 function dataUrlToBlob(data){const [head,b64]=String(data).split(",");const mime=(head.match(/data:([^;]+)/)||[])[1]||"application/pdf";const bin=atob(b64||"");const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
 function formatBytes(n){return n<1024*1024?`${Math.max(1,Math.round(n/1024))} Ko`:`${(n/1024/1024).toFixed(1)} Mo`}
-async function openSourcePdf(id){try{const doc=await getSourcePdf(id);if(!doc){toast("Ce PDF n’est plus disponible sur cet appareil.");return}if(pdfObjectUrl)URL.revokeObjectURL(pdfObjectUrl);pdfObjectUrl=URL.createObjectURL(doc.blob);$("pdfViewerTitle").textContent=doc.name;$("pdfFrame").src=pdfObjectUrl;$("pdfDownload").href=pdfObjectUrl;$("pdfDownload").download=doc.name;open("pdfViewerModal")}catch(e){toast(e.message||"Impossible d’ouvrir ce PDF.")}}
+async function openSourcePdf(id){try{const doc=await getSourcePdf(id);if(!doc){toast("Ce PDF n’est plus disponible sur cet appareil.");return}if(!doc.blob)throw new Error("Le fichier PDF est vide ou illisible dans le stockage local.");if(pdfObjectUrl)URL.revokeObjectURL(pdfObjectUrl);const blob=doc.blob instanceof Blob?doc.blob:new Blob([doc.blob],{type:"application/pdf"});pdfObjectUrl=URL.createObjectURL(blob);$("pdfViewerTitle").textContent=doc.name||"Document PDF";$("pdfFrame").src="about:blank";$("pdfFrame").src=pdfObjectUrl;$("pdfDownload").href=pdfObjectUrl;$("pdfDownload").download=doc.name||"document.pdf";$("pdfOpenExternal").href=pdfObjectUrl;$("pdfOpenExternal").setAttribute("aria-label","Ouvrir "+(doc.name||"le PDF")+" dans un nouvel onglet");open("pdfViewerModal")}catch(e){console.error("Ouverture du PDF impossible",e);toast(e.message||"Impossible d’ouvrir ce PDF.")}}
 function closePdfViewer(){close("pdfViewerModal");$("pdfFrame").src="about:blank";if(pdfObjectUrl){URL.revokeObjectURL(pdfObjectUrl);pdfObjectUrl=null}}
 async function renderDocumentLibrary(){const el=$("documentLibrary"),empty=$("documentsEmpty");try{const docs=await getAllSourcePdfs();const used=new Set(db.recipes.flatMap(r=>Array.isArray(r.sourceDocumentIds)?r.sourceDocumentIds:[]));el.innerHTML=docs.sort((a,b)=>b.createdAt-a.createdAt).map(d=>`<div class="doc-row"><span class="doc-icon">📄</span><div class="doc-info"><strong>${esc(d.name)}</strong><small>${formatBytes(d.size)} · ${new Date(d.createdAt).toLocaleDateString("fr-FR")} · ${used.has(d.id)?db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(d.id)).length+" recette(s) associée(s)":"Non associé à une recette"}</small></div><div class="doc-actions"><select data-doc-link-select="${esc(d.id)}" aria-label="Choisir une recette à associer"><option value="">Associer à une recette…</option>${db.recipes.slice().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),"fr")).map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join("")}</select><button class="btn soft small" data-doc-link="${esc(d.id)}">Associer</button><button class="btn soft small" data-doc-open="${esc(d.id)}">Consulter</button><button class="btn line small" data-doc-delete="${esc(d.id)}">Supprimer</button></div></div>`).join("");empty.classList.toggle("hidden",docs.length>0);el.querySelectorAll("[data-doc-link]").forEach(b=>b.onclick=()=>{const id=b.dataset.docLink,select=el.querySelector('[data-doc-link-select="'+CSS.escape(id)+'"]'),recipe=db.recipes.find(r=>r.id===select?.value);if(!recipe){toast("Choisis d'abord une recette.");return}recipe.sourceDocumentIds=Array.isArray(recipe.sourceDocumentIds)?recipe.sourceDocumentIds:[];if(!recipe.sourceDocumentIds.includes(id))recipe.sourceDocumentIds.push(id);if(!save()){recipe.sourceDocumentIds=recipe.sourceDocumentIds.filter(x=>x!==id);return}renderDocumentLibrary();toast("PDF associé à « "+recipe.title+" ».")});
  el.querySelectorAll("[data-doc-open]").forEach(b=>b.onclick=()=>openSourcePdf(b.dataset.docOpen));el.querySelectorAll("[data-doc-delete]").forEach(b=>b.onclick=async()=>{const id=b.dataset.docDelete;const count=db.recipes.filter(r=>(r.sourceDocumentIds||[]).includes(id)).length;const msg=count?`Ce PDF est associé à ${count} recette(s). Le supprimer retirera uniquement le document original, pas les recettes. Continuer ?`:"Supprimer définitivement ce PDF ?";if(!confirm(msg))return;try{await deleteSourcePdf(id);db.recipes.forEach(r=>{r.sourceDocumentIds=(r.sourceDocumentIds||[]).filter(x=>x!==id)});save();renderDocumentLibrary();if(active&&!$("detailModal").classList.contains("hidden"))detail(active);toast("Document supprimé.")}catch(e){toast("Impossible de supprimer ce document.")}})}catch(e){el.innerHTML="<p class='backuptext'>La bibliothèque de documents n’est pas accessible sur ce navigateur.</p>";empty.classList.add("hidden")}}
@@ -1520,24 +1520,30 @@ async function runPdfBatch(){
  pdfBatchRunning=true;pdfBatchPauseRequested=false;const runEpoch=pdfBatchEpoch;
  try{
   for(const x of await pdfBatchAll())if(x.status==="processing"){x.status="pending";await pdfBatchPut(x)}
+  const queue=(await pdfBatchAll()).filter(x=>x.status==="pending");
+  let next=0,completed=0;
   await renderPdfBatch();
-  while(!pdfBatchPauseRequested&&runEpoch===pdfBatchEpoch){
-   const all=await pdfBatchAll(),job=all.find(x=>x.status==="pending");if(!job)break;
-   job.status="processing";await pdfBatchPut(job);await renderPdfBatch();
-   try{
-    const base64=await fileToBase64(job.blob);
-    const result=await geminiGenerate([{text:multiRecipePrompt("Lis visuellement toutes les pages du PDF joint et repère chaque recette distincte, y compris plusieurs recettes par page.")},{inline_data:{mime_type:"application/pdf",data:base64}}]);
-    if(runEpoch!==pdfBatchEpoch)break;
-    const recipes=Array.isArray(result.recipes)?result.recipes:(Array.isArray(result)?result:[]);
-    job.recipes=normalizeExtractedRecipes(recipes).map(r=>({...r,selected:true}));
-    if(!job.recipes.length)throw new Error("Aucune recette exploitable détectée dans ce PDF.");
-    if(!job.sourceDocumentId)job.sourceDocumentId=await putSourcePdf(new File([job.blob],job.name,{type:"application/pdf"}));
-    job.status="done";job.error="";await renderDocumentLibrary();
-   }catch(e){if(runEpoch!==pdfBatchEpoch)break;job.status="error";job.error=readableImportError(e)}
-   if(runEpoch!==pdfBatchEpoch)break;
-   await pdfBatchPut(job);await renderPdfBatch();
-   if(job.status==="error"&&/429|quota/i.test(job.error)){job.status="pending";job.error="Quota atteint — à reprendre";await pdfBatchPut(job);pdfBatchPauseRequested=true;toast("Quota Gemini atteint. La file PDF est sauvegardée ; reprenez plus tard.")}
-  }
+  const worker=async()=>{
+   while(!pdfBatchPauseRequested&&runEpoch===pdfBatchEpoch){
+    const index=next++;if(index>=queue.length)return;
+    const job=queue[index];job.status="processing";job.error="";await pdfBatchPut(job);await renderPdfBatch();
+    try{
+     const base64=await fileToBase64(job.blob);
+     const result=await geminiGenerate([{text:multiRecipePrompt("Lis toutes les pages de ce PDF et repère chaque recette distincte, y compris plusieurs recettes sur une même page. Sois concis et n'invente aucune information.")},{inline_data:{mime_type:"application/pdf",data:base64}}]);
+     if(runEpoch!==pdfBatchEpoch)return;
+     const recipes=Array.isArray(result.recipes)?result.recipes:(Array.isArray(result)?result:[]);
+     job.recipes=normalizeExtractedRecipes(recipes).map(r=>({...r,selected:true}));
+     if(!job.recipes.length)throw new Error("Aucune recette exploitable détectée dans ce PDF.");
+     if(!job.sourceDocumentId)job.sourceDocumentId=await putSourcePdf(new File([job.blob],job.name,{type:"application/pdf"}));
+     job.status="done";job.error="";await renderDocumentLibrary();
+    }catch(e){if(runEpoch!==pdfBatchEpoch)return;job.status="error";job.error=readableImportError(e)}
+    if(runEpoch!==pdfBatchEpoch)return;
+    await pdfBatchPut(job);completed++;await renderPdfBatch();
+    if(job.status==="error"&&/429|quota/i.test(job.error)){job.status="pending";job.error="Quota atteint — à reprendre";await pdfBatchPut(job);pdfBatchPauseRequested=true;toast("Quota Gemini atteint. Les fichiers et résultats déjà obtenus sont conservés ; reprenez plus tard.")}
+   }
+  };
+  // Deux analyses simultanées réduisent l'attente globale des imports multiples.
+  await Promise.all(Array.from({length:Math.min(2,queue.length)},()=>worker()));
  }finally{pdfBatchRunning=false;await renderPdfBatch()}
 }
 async function importPdfBatchSelectedCore(){const all=await pdfBatchAll(),chosen=[];for(const x of all.filter(a=>a.status==="done"))for(let i=0;i<(x.recipes||[]).length;i++)if(x.recipes[i].selected===true)chosen.push({job:x,recipe:x.recipes[i],index:i});if(!chosen.length){toast("Cochez au moins une recette PDF à importer.");return}if(!confirmNoDuplicates(chosen.map(x=>x.recipe),"l’importation des PDF"))return;const before=db.recipes.length,now=Date.now();let committed=false;try{for(let i=0;i<chosen.length;i++){const {job,recipe}=chosen[i],rec=buildRecipeRecord(recipe,now+i,"",job.sourceDocumentId?[job.sourceDocumentId]:[]);await prepareRecipePhotos(rec);db.recipes.push(rec)}if(!save()){db.recipes.splice(before);return}committed=true;const byJob=new Map();for(const item of chosen){if(!byJob.has(item.job.id))byJob.set(item.job.id,new Set());byJob.get(item.job.id).add(item.index)}for(const job of all.filter(a=>a.status==="done")){const indexes=byJob.get(job.id);if(!indexes?.size)continue;job.recipes=(job.recipes||[]).filter((r,i)=>!indexes.has(i)).map(r=>({...r,selected:false}));if(job.recipes.length)await pdfBatchPut(job);else await pdfBatchDelete(job.id)}await renderPdfBatch();await renderDocumentLibrary();render();toast(`${chosen.length} recette(s) PDF importée(s). Les recettes non cochées restent disponibles.`)}catch(e){if(!committed){db.recipes.splice(before);save()}else console.error("Recettes PDF enregistrées ; nettoyage de la file incomplet",e);toast(e.message||"L'import PDF a échoué ; vérifiez le carnet avant de relancer.")}}
