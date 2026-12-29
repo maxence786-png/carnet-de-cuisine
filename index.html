@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.50</title>
+<title>Carnet de Cuisine — V16.6.51</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.50</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.51</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.6.50</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.6.51</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -355,17 +355,20 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 <script>
 const KEY="carnetCuisine_v3";
 const CAT_GROUPS={
- "Familles de plats":["Plats mijotés","Pâtes & féculents","Pâtes fraîches et farcies","Riz, risottos et paëllas","Pommes de terre","Gratins","Tajines et couscous","Currys","Wok","Soupes et veloutés","Salades et bowls","Pizzas et tartes salées","Burgers et sandwichs","Street food","Quiches et feuilletés","Entrées et apéritifs","Entrées & apéritifs","Soupes","Salades","Fast-food maison","Petit-déjeuner","Plats végétariens","Plats végétaliens"],
- "Protéines":["Viandes","Bœuf","Veau","Porc","Agneau","Poulet","Dinde","Canard","Gibier","Poissons","Fruits de mer et crustacés","Œufs","Légumineuses et tofu"],
- "Cuisines du monde":["Cuisine du monde","Afrique du Nord","Afrique de l’Ouest","Afrique centrale","Afrique de l’Est","Afrique australe","Chine","Japon","Corée","Inde","Pakistan","Sri Lanka","Thaïlande","Vietnam","Indonésie","Philippines","Moyen-Orient","Liban","Turquie","Iran","Syrie","France","Italie","Espagne","Portugal","Grèce","Allemagne","Europe de l’Est","États-Unis","Canada","Mexique","Brésil","Argentine","Pérou","Colombie","Caraïbes"],
- "Fromages et produits laitiers":["Fromages français","Fromages italiens","Fromages de chèvre","Fromages de brebis","Fromages frais","Pâtes molles","Pâtes pressées","Fromages bleus","Fromages fondus","Crème et beurre"],
- "Cuissons":["Barbecue","Plancha","Fumaison","Cuisine au feu de bois","Four","Cocotte","Mijotage","Cuisson au wok","Friture","Air Fryer","Vapeur","Poêle","Sans cuisson"],
- "Desserts et pâtisserie":["Desserts","Gâteaux et cakes","Tartes sucrées","Entremets","Mousses et crèmes","Biscuits et cookies","Chocolat","Viennoiseries","Crêpes et gaufres","Glaces et sorbets","Desserts fruités","Pâtisseries du monde"],
- "Boulangerie et préparations":["Pains et boulangerie","Sauces et condiments","Marinades"],
  "Appareils et robots culinaires":["Thermomix"],
- "Organisation":["Moins de 15 minutes","Moins de 30 minutes","Moins de 45 minutes","Petit budget","Familial","Festif","Batch cooking","À préparer à l’avance","Repas de fête","De saison","Léger","Gourmand"],
- "Autres":["Autres"]
+ "Autres":["Autres"],
+ "Boulangerie et préparations":["Marinades","Pains et boulangerie","Sauces et condiments"],
+ "Cuisines du monde":["Afrique centrale","Afrique de l’Est","Afrique de l’Ouest","Afrique australe","Afrique du Nord","Allemagne","Argentine","Brésil","Canada","Caraïbes","Chine","Colombie","Corée","Cuisine du monde","Espagne","États-Unis","France","Grèce","Inde","Indonésie","Iran","Italie","Japon","Liban","Mexique","Moyen-Orient","Pakistan","Pérou","Philippines","Portugal","Sri Lanka","Syrie","Thaïlande","Turquie","Vietnam"],
+ "Cuissons":["Air Fryer","Barbecue","Cocotte","Cuisson au wok","Cuisine au feu de bois","Four","Friture","Fumaison","Mijotage","Plancha","Poêle","Sans cuisson","Vapeur"],
+ "Desserts et pâtisserie":["Biscuits et cookies","Chocolat","Crêpes et gaufres","Desserts","Desserts fruités","Entremets","Gâteaux et cakes","Glaces et sorbets","Mousses et crèmes","Pâtisseries du monde","Tartes sucrées","Viennoiseries"],
+ "Familles de plats":["Burgers et sandwichs","Currys","Entrées et apéritifs","Fast-food maison","Gratins","Pâtes & féculents","Pâtes fraîches et farcies","Petit-déjeuner","Pizzas et tartes salées","Plats mijotés","Plats végétariens","Plats végétaliens","Pommes de terre","Quiches et feuilletés","Riz, risottos et paëllas","Salades et bowls","Soupes et veloutés","Street food","Tajines et couscous","Wok"],
+ "Fromages et produits laitiers":["Crème et beurre","Fromages bleus","Fromages de brebis","Fromages de chèvre","Fromages français","Fromages frais","Fromages fondus","Fromages italiens","Pâtes molles","Pâtes pressées"],
+ "Organisation":["À préparer à l’avance","Batch cooking","De saison","Familial","Festif","Gourmand","Léger","Moins de 15 minutes","Moins de 30 minutes","Moins de 45 minutes","Petit budget","Repas de fête"],
+ "Protéines":["Agneau","Bœuf","Canard","Dinde","Fruits de mer et crustacés","Gibier","Légumineuses et tofu","Œufs","Poissons","Porc","Poulet","Veau","Viandes"]
 };
+const CATEGORY_ALIASES={"Entrées & apéritifs":"Entrées et apéritifs","Soupes":"Soupes et veloutés","Salades":"Salades et bowls"};
+function canonicalCategory(value){const v=String(value||"").trim();return CATEGORY_ALIASES[v]||v}
+
 const CATS=[...new Set(Object.values(CAT_GROUPS).flat())];
 const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],MEALS=["Midi","Soir"];
 let db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[]},active=null,planTarget=null,toastTimer=null;
@@ -527,7 +530,7 @@ function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.ad
 function open(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden"}
 function close(id){$(id).classList.add("hidden");document.body.style.overflow=""}
 function fillCategories(){
- const opts=Object.entries(CAT_GROUPS).map(([g,items])=>`<optgroup label="${esc(g)}">${items.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>`).join("");
+ const opts=Object.entries(CAT_GROUPS).sort(([a],[b])=>a.localeCompare(b,"fr",{sensitivity:"base"})).map(([g,items])=>`<optgroup label="${esc(g)}">${[...new Set(items.map(c=>canonicalCategory(c)))].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"})).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>`).join("");
  $("category").innerHTML='<option value="">Choisir une catégorie principale</option>'+opts;$("categories").innerHTML=opts;
  $("filter").innerHTML='<option value="">Toutes les catégories</option>'+CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
  $("neverCategory").innerHTML='<option value="">Toutes les catégories</option>'+CATS.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
@@ -2662,7 +2665,7 @@ function installGlobalDictation(root=document){
  root.querySelectorAll('input,textarea').forEach(attachDictation);
 }
 
-async function setup(){await load();fillCategories();render();renderMusePending();
+async function setup(){await load();for(const r of db.recipes){r.category=canonicalCategory(r.category);if(Array.isArray(r.categories))r.categories=[...new Set(r.categories.map(canonicalCategory))]}fillCategories();render();renderMusePending();
  $("smartLibraryScan").onclick=smartLibraryScan;$("runQualityAudit").onclick=runQualityAudit;$("runLocalQualityAudit").onclick=runLocalQualityAudit;$("globalCookSend").onclick=askGlobalCookAssistant;$("globalCookClear").onclick=()=>{$("globalCookResult").textContent="";$("globalCookResult").classList.add("hidden");$("globalCookStatus").textContent="Réponse effacée."};
 $("generateMissingDishImages").onclick=generateMissingDishImages;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
