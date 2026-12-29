@@ -1034,6 +1034,12 @@ async function exportBackup(){
   if(validDocs.length!==docs.length||validPhotos.length!==photos.length){
    throw new Error("Sauvegarde interrompue : "+(docs.length-validDocs.length)+" PDF et "+(photos.length-validPhotos.length)+" photo(s) sont absents, vides ou illisibles dans le stockage local. Le fichier de sauvegarde n’a pas été créé. Vérifie la bibliothèque de documents et les photos avant de réessayer.");
   }
+  const storedPhotoIds=new Set(validPhotos.map(item=>item.id)),storedDocumentIds=new Set(validDocs.map(item=>item.id));
+  const missingPhotoRefs=[...collectRecipePhotoRefs([...(db.recipes||[]),...(db.pendingMuseRecipes||[])])].filter(ref=>!storedPhotoIds.has(ref.slice(PHOTO_REF.length)));
+  const missingDocumentRefs=[...(db.recipes||[]),...(db.pendingMuseRecipes||[])].flatMap(recipe=>Array.isArray(recipe.sourceDocumentIds)?recipe.sourceDocumentIds:[]).filter(id=>!storedDocumentIds.has(id));
+  if(missingPhotoRefs.length||missingDocumentRefs.length){
+   throw new Error("Sauvegarde interrompue : le carnet référence "+missingPhotoRefs.length+" photo(s) et "+missingDocumentRefs.length+" PDF absent(s) du stockage. Aucun fichier incomplet n’a été créé. Consulte les recettes concernées et la bibliothèque de documents.");
+  }
   const mediaBytes=[...validDocs.map(d=>Number(d.blob.size)||0),...validPhotos.map(p=>Number(p.blob.size)||0)].reduce((sum,n)=>sum+n,0);
   const estimatedMb=mediaBytes*3/1024/1024;
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
