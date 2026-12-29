@@ -973,9 +973,7 @@ async function importBackup(file){
    for(const item of items){
     if(!item||typeof item.id!=="string"||!item.id.trim()||typeof item.data!=="string"||ids.has(item.id))throw new Error("Un média de la sauvegarde est invalide ou en double.");
     ids.add(item.id);
-    const valid=kind==="photo"?/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(item.data):/^data:application\/pdf;base64,/.test(item.data);
-    if(!valid)throw new Error("Un fichier de sauvegarde a un format invalide.");
-    dataUrlToBlob(item.data);
+    if(!isValidBackupDataUrl(item.data,kind))throw new Error("Un fichier de sauvegarde a un format invalide ou incomplet.");
    }
   };
   validate(photos,"photo");validate(documents,"pdf");
