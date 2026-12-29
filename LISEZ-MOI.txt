@@ -1,4 +1,4 @@
-CARNET DE CUISINE — V16.6.58
+CARNET DE CUISINE — V16.6.59
 
 Application web progressive (PWA) de gestion personnelle des recettes, menus et listes de courses.
 
@@ -23,7 +23,7 @@ SAUVEGARDE ET RESTAURATION
 - Avant l'export, l'application vérifie que les photos et PDF référencés par les recettes sont présents dans le stockage.
 - La création du fichier JSON est fragmentée pour limiter les copies mémoire inutiles sur mobile.
 - La restauration vérifie la structure, les identifiants, les associations de médias et les données photo/PDF avant de remplacer le carnet.
-- Les médias restaurés sont relus depuis le stockage avant validation finale. Les photos et PDF des fiches en attente de validation sont également réassociés après restauration.
+- Les médias restaurés sont relus depuis le stockage avant validation finale. Les photos et PDF des fiches en attente de validation sont également réassociés après restauration. Les photos de ces fiches sont migrées vers le stockage local dédié et conservées lors de leur validation.
 - En cas d'échec avant validation, l'ancien carnet reste conservé et les médias temporaires sont nettoyés lorsque possible.
 - Conserver une copie du fichier JSON sur un autre support, en particulier avant une opération importante.
 
