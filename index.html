@@ -934,9 +934,9 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de médias encodés (photos et PDF). Sur un téléphone, sa création peut prendre du temps et demander beaucoup de mémoire. Continuer ?"))return;
   const sourceDocuments=[];for(const d of validDocs)sourceDocuments.push({id:d.id,name:d.name,mimeType:d.mimeType,size:d.size,createdAt:d.createdAt,data:await blobToDataUrl(d.blob)});
   const storedPhotos=[];for(const p of validPhotos)storedPhotos.push({id:p.id,mimeType:p.mimeType||p.blob.type,size:p.size||p.blob.size,createdAt:p.createdAt,data:await blobToDataUrl(p.blob)});
-  const payload={app:"Carnet de Cuisine",version:"16.5.45",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
+  const payload={app:"Carnet de Cuisine",version:"16.6.0",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-5-45.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-0.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+storedPhotos.length+" photo(s) et "+sourceDocuments.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
