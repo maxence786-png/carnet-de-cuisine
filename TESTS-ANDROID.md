@@ -13,7 +13,7 @@ Ce document complète les contrôles du code. Il ne signifie pas que les scénar
 ## A. Vérification de la mise à jour PWA
 
 - [ ] Ouvrir l'application depuis son adresse GitHub Pages.
-- [ ] Vérifier que la version affichée est V16.6.57.
+- [ ] Vérifier que la version affichée est V16.6.58.
 - [ ] Fermer complètement l'application installée, puis la rouvrir.
 - [ ] Vérifier que les recettes et les images existantes sont toujours présentes.
 - [ ] Vérifier que l'application s'ouvre après un rechargement de page.
