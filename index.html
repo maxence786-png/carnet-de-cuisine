@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.53</title>
+<title>Carnet de Cuisine — V16.6.54</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -2550,12 +2550,34 @@ function localRecipeQualityIssues(r){
  if(Array.isArray(r.steps)&&r.steps.length===1&&String(r.steps[0]).length<35)issues.push("Préparation très courte : vérifier si des étapes manquent");
  return issues;
 }
+function categoryAuditSuggestion(recipe){
+ const current=canonicalCategory(recipe.category);
+ const candidate=canonicalCategory(guessCategory(String(recipe.title||"")));
+ if(!candidate||candidate===current||candidate==="Autres")return "";
+ // Les suggestions issues du seul titre sont volontairement prudentes :
+ // elles ne sont jamais appliquées sans validation individuelle.
+ return candidate;
+}
+function applyCategoryAuditSuggestion(id,nextCategory){
+ const recipe=db.recipes.find(r=>String(r.id)===String(id));
+ const category=canonicalCategory(nextCategory);
+ if(!recipe||!category)return;
+ if(!confirm("Remplacer la catégorie « "+(recipe.category||"non renseignée")+" » par « "+category+" » pour « "+(recipe.title||"cette recette")+" » ?"))return;
+ const previous=recipe.category,previousCategories=Array.isArray(recipe.categories)?recipe.categories.slice():[];
+ recipe.category=category;
+ recipe.categories=canonicalCategoryList(previousCategories.filter(c=>canonicalCategory(c)!==category),category).filter(c=>c!==category);
+ if(!save()){recipe.category=previous;recipe.categories=previousCategories;toast("Modification annulée : sauvegarde impossible.");return}
+ toast("Catégorie mise à jour. Les autres données de la recette sont conservées.");
+ runLocalQualityAudit();render();
+}
 function runLocalQualityAudit(){
  const out=$("qualityAuditResults"),status=$("qualityAuditStatus");
- const rows=db.recipes.map(r=>({r,issues:localRecipeQualityIssues(r)})).filter(x=>x.issues.length);
- out.innerHTML=rows.length?rows.map(x=>'<div class="bulk-item"><div style="flex:1"><strong>'+esc(x.r.title||"Recette sans titre")+'</strong><small>'+esc(x.issues.join(" · "))+'</small><button class="btn line small" data-quality-open="'+esc(x.r.id)+'">Ouvrir la fiche</button></div></div>').join(""):'<p class="subtle">Aucun problème évident détecté par le contrôle rapide.</p>';
+ const rows=db.recipes.map(r=>({r,issues:localRecipeQualityIssues(r),suggestion:categoryAuditSuggestion(r)})).filter(x=>x.issues.length||x.suggestion);
+ out.innerHTML=rows.length?rows.map(x=>'<div class="bulk-item"><div style="flex:1"><strong>'+esc(x.r.title||"Recette sans titre")+'</strong><small>'+esc(x.issues.join(" · ")||"Aucune anomalie de fiche détectée.")+'</small>'+(x.suggestion?'<small><b>Catégorie actuelle :</b> '+esc(x.r.category||"non renseignée")+' · <b>Suggestion :</b> '+esc(x.suggestion)+' (à confirmer)</small><button class="btn soft small" data-quality-category="'+esc(x.r.id)+'" data-quality-next="'+esc(x.suggestion)+'">Appliquer cette catégorie</button> ':"")+'<button class="btn line small" data-quality-open="'+esc(x.r.id)+'">Ouvrir la fiche</button></div></div>').join(""):'<p class="subtle">Aucun problème évident ni suggestion de catégorie détectée. Cela ne garantit pas que chaque classement soit exact.</p>';
  out.querySelectorAll("[data-quality-open]").forEach(b=>b.onclick=()=>detail(b.dataset.qualityOpen));
- status.textContent=rows.length+" fiche(s) à vérifier sur "+db.recipes.length+". Contrôle local indicatif : aucune donnée n’a été modifiée.";
+ out.querySelectorAll("[data-quality-category]").forEach(b=>b.onclick=()=>applyCategoryAuditSuggestion(b.dataset.qualityCategory,b.dataset.qualityNext));
+ const suggested=rows.filter(x=>x.suggestion).length;
+ status.textContent=rows.length+" fiche(s) à examiner sur "+db.recipes.length+" · "+suggested+" suggestion(s) de catégorie. Contrôle local indicatif : aucune donnée n’a été modifiée.";
 }
 async function runQualityAudit(){
  if(!db.recipes.length){$("qualityAuditStatus").textContent="La bibliothèque ne contient aucune recette.";return}
