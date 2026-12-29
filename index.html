@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.35</title>
+<title>Carnet de Cuisine — V16.6.36</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -451,10 +451,11 @@ function readableImportError(error){
  if(/invalid.*pdf|pdf.*invalid|corrupt|illisible/.test(low))return "Ce PDF semble illisible ou endommagé. Essayez de le réexporter depuis sa source.";
  return raw.length>240?raw.slice(0,237)+"…":raw;
 }
+function canRecoverProcessingImport(job){if(navigator.locks&&typeof navigator.locks.request==="function")return true;const started=Number(job?.startedAt)||0;return !started||Date.now()-started>10*60*1000}
 async function recoverImportQueues(){
  let photoRecovered=0,pdfRecovered=0;
- try{await withImportLock("carnet-cuisine-photo-import",async()=>{for(const job of await batchAll())if(job.status==="processing"){job.status="pending";job.stage="";job.startedAt=0;job.error="Analyse interrompue : prête à reprendre.";await batchPut(job);photoRecovered++}})}catch(e){console.warn("Reprise file photos impossible",e)}
- try{await withImportLock("carnet-cuisine-pdf-import",async()=>{for(const job of await pdfBatchAll())if(job.status==="processing"){job.status="pending";job.stage="";job.startedAt=0;job.error="Analyse interrompue : prête à reprendre.";await pdfBatchPut(job);pdfRecovered++}})}catch(e){console.warn("Reprise file PDF impossible",e)}
+ try{await withImportLock("carnet-cuisine-photo-import",async()=>{for(const job of await batchAll())if(job.status==="processing"&&canRecoverProcessingImport(job)){job.status="pending";job.stage="";job.startedAt=0;job.error="Analyse interrompue : prête à reprendre.";await batchPut(job);photoRecovered++}})}catch(e){console.warn("Reprise file photos impossible",e)}
+ try{await withImportLock("carnet-cuisine-pdf-import",async()=>{for(const job of await pdfBatchAll())if(job.status==="processing"&&canRecoverProcessingImport(job)){job.status="pending";job.stage="";job.startedAt=0;job.error="Analyse interrompue : prête à reprendre.";await pdfBatchPut(job);pdfRecovered++}})}catch(e){console.warn("Reprise file PDF impossible",e)}
  return photoRecovered+pdfRecovered;
 }
 
@@ -1078,7 +1079,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-35.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-36.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -1755,7 +1756,7 @@ async function renderBatch(){
 async function runBatchUnlocked(){
  if(batchRunning||batchImportBusy)return;if(!getGeminiKey()){toast("Configurez d'abord votre clé Gemini.");return}batchRunning=true;batchPauseRequested=false;const importButton=$("batchImport");if(importButton){importButton.disabled=true;importButton.textContent="Attendre la fin de l’analyse"}
  try{
-  for(const old of await batchAll())if(old.status==="processing"){old.status="pending";old.stage="";old.startedAt=0;old.error="Analyse interrompue : prête à reprendre.";await batchPut(old)}
+  for(const old of await batchAll())if(old.status==="processing"&&canRecoverProcessingImport(old)){old.status="pending";old.stage="";old.startedAt=0;old.error="Analyse interrompue : prête à reprendre.";await batchPut(old)}
   await renderBatch();
   while(!batchPauseRequested){const all=await batchAll(),job=all.find(x=>x.status==="pending");if(!job){if(batchZipImportActive){await new Promise(resolve=>setTimeout(resolve,500));continue}break;}const jobEpoch=batchQueueEpoch;job.status="processing";job.stage="Préparation de la photo…";job.startedAt=Date.now();await batchPut(job);await renderBatch();try{
   const sourceBlob=await batchGetBlob(job.id);if(!sourceBlob)throw new Error("Photo source introuvable dans la file. Ajoutez-la de nouveau.");const base64=await fileToBase64(sourceBlob);if(jobEpoch!==batchQueueEpoch)break;job.stage="Analyse par Gemini…";await batchPut(job);if(jobEpoch!==batchQueueEpoch)break;await renderBatch();$("batchStatus").textContent="Analyse de « "+job.name+" » par Gemini…";const result=await geminiGenerate([{text:batchRecipePrompt()},{inline_data:{mime_type:"image/jpeg",data:base64}}],getGeminiModel());
@@ -1950,7 +1951,7 @@ async function runPdfBatchUnlocked(){
  if(!getGeminiKey()){toast("Configurez d'abord votre clé Gemini.");return}
  pdfBatchRunning=true;pdfBatchPauseRequested=false;const runEpoch=pdfBatchEpoch;
  try{
-  for(const x of await pdfBatchAll())if(x.status==="processing"){x.status="pending";x.stage="";x.startedAt=0;x.error="Analyse interrompue : prête à reprendre.";await pdfBatchPut(x)}
+  for(const x of await pdfBatchAll())if(x.status==="processing"&&canRecoverProcessingImport(x)){x.status="pending";x.stage="";x.startedAt=0;x.error="Analyse interrompue : prête à reprendre.";await pdfBatchPut(x)}
   const initialQueue=(await pdfBatchAll()).filter(x=>x.status==="pending");
   await renderPdfBatch();
   const claimed=new Set();
