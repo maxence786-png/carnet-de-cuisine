@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.52</title>
+<title>Carnet de Cuisine — V16.6.53</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -367,7 +367,7 @@ const CAT_GROUPS={
  "Protéines":["Agneau","Bœuf","Canard","Dinde","Fruits de mer et crustacés","Gibier","Légumineuses et tofu","Œufs","Poissons","Porc","Poulet","Veau","Viandes"]
 };
 const CATEGORY_ALIASES={"Entrées & apéritifs":"Entrées et apéritifs","Soupes":"Soupes et veloutés","Salades":"Salades et bowls"};
-const CATS=[...new Set(Object.values(CAT_GROUPS).flat())];
+const CATS=[...new Set(Object.values(CAT_GROUPS).flat().map(canonicalCategory).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
 function categoryKey(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim()}
 const CATEGORY_LOOKUP=new Map(CATS.map(value=>[categoryKey(value),value]));
 const CATEGORY_ALIAS_LOOKUP=new Map(Object.entries(CATEGORY_ALIASES).map(([key,value])=>[categoryKey(key),value]));
@@ -747,19 +747,19 @@ function plainText(node){
  return "";
 }
 function guessCategory(text){
- const s=(text||"").toLocaleLowerCase("fr");
+ const s=searchFold(text||"");
  const rules=[
-  ["Thermomix",/thermomix|tm\s*[356]\d{2}/],
-  ["Desserts",/gâteau|gateau|tarte|cr[eê]pe|cookie|mousse|cake|brownie|flan|glace|dessert|fondant|compote/],
-  ["Poissons",/poisson|saumon|thon|cabillaud|crevette|moule|morue/],
-  ["Viandes",/boeuf|bœuf|poulet|porc|agneau|canard|veau|dinde|viande|steak/],
-  ["Soupes",/soupe|velout[eé]|potage/],
-  ["Salades",/salade|crudités|taboulé/],
-  ["Pâtes & féculents",/pâte|pates|spaghetti|lasagne|riz|risotto|gnocchi|gratin/],
-  ["Entrées & apéritifs",/ap[eé]ritif|tartinade|quiche|feuillet[eé]|entrée|toast/],
-  ["Plats mijotés",/mijot[eé]|rago[uû]t|bourguignon|curry|daube|tajine|blanquette/]
+  ["Thermomix",/thermomix|tm\\s*[356]\\d{2}/],
+  ["Soupes et veloutés",/soupe|velout[eé]|potage|bouillon/],
+  ["Salades et bowls",/salade|crudite|taboule|bowl/],
+  ["Entrées et apéritifs",/aperitif|tartinade|quiche|feuillete|entree|toast|bruschetta/],
+  ["Pâtes & féculents",/pate|spaghetti|lasagne|riz|risotto|gnocchi|nouille|semoule|couscous/],
+  ["Poissons",/poisson|saumon|thon|cabillaud|crevette|moule|morue|sardine|maquereau/],
+  ["Viandes",/boeuf|poulet|porc|agneau|canard|veau|dinde|viande|steak|jambon/],
+  ["Desserts",/gateau|tarte sucree|crepe|cookie|mousse|cake|brownie|flan|glace|dessert|fondant|compote|patisserie/],
+  ["Plats mijotés",/mijote|ragout|bourguignon|curry|daube|tajine|blanquette|pot au feu/]
  ];
- return (rules.find(([c,re])=>re.test(s))||[])[0]||"";
+ return (rules.find(([category,re])=>re.test(s))||[])[0]||"";
 }
 function parseRecipeText(raw,origin="texte"){
  const linesRaw=String(raw||"").replace(/\r/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
