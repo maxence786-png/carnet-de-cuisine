@@ -979,32 +979,46 @@ async function checkStorageInfo(){
  const status=$("storageInfoStatus");
  if(!status)return;
  status.classList.remove("hidden","error");
- status.textContent="Vérification du stockage de cet appareil…";
+ status.textContent="Vérification du stockage et des médias locaux…";
  try{
-  if(!navigator.storage||typeof navigator.storage.estimate!=="function"){
-   status.textContent="Ce navigateur ne permet pas de mesurer précisément l’espace utilisé. Tes données restent enregistrées localement ; pense à télécharger régulièrement une sauvegarde.";
-   return;
-  }
-  const estimate=await navigator.storage.estimate();
   const format=bytes=>{
    if(!Number.isFinite(bytes))return "indisponible";
    const units=["o","Ko","Mo","Go"];let value=bytes,index=0;
    while(value>=1024&&index<units.length-1){value/=1024;index++}
    return (index===0?Math.round(value):value.toFixed(1))+" "+units[index];
   };
-  const usage=Number(estimate.usage),quota=Number(estimate.quota),parts=[];
-  if(Number.isFinite(usage))parts.push("Espace utilisé par Carnet de Cuisine et ses données locales : "+format(usage));
-  if(Number.isFinite(quota)&&quota>0){
-   parts.push("Plafond estimé par le navigateur : "+format(quota));
-   if(Number.isFinite(usage))parts.push("Marge estimée : "+format(Math.max(0,quota-usage)));
-  }
-  if(navigator.storage.persisted){try{const persistent=await navigator.storage.persisted();parts.push(persistent?"Conservation persistante accordée par le navigateur.":"Conservation persistante non garantie : le navigateur peut supprimer des données locales en cas de pression de stockage.")}catch(_){}}
+  const parts=[];
+  if(navigator.storage&&typeof navigator.storage.estimate==="function"){
+   try{
+    const estimate=await navigator.storage.estimate();
+    const usage=Number(estimate.usage),quota=Number(estimate.quota);
+    if(Number.isFinite(usage))parts.push("Espace utilisé par le site et ses données locales : "+format(usage));
+    if(Number.isFinite(quota)&&quota>0){
+     parts.push("Plafond estimé par le navigateur : "+format(quota));
+     if(Number.isFinite(usage))parts.push("Marge estimée : "+format(Math.max(0,quota-usage)));
+    }
+    if(typeof navigator.storage.persisted==="function"){
+     try{const persistent=await navigator.storage.persisted();parts.push(persistent?"Conservation persistante accordée par le navigateur.":"Conservation persistante non garantie : le navigateur peut supprimer des données locales en cas de pression de stockage.")}catch(_){}
+    }
+   }catch(error){console.warn("Mesure du quota impossible",error);parts.push("Mesure globale du stockage indisponible sur ce navigateur.")}
+  }else parts.push("Ce navigateur ne permet pas de mesurer précisément le quota de stockage.");
+  const [photos,docs]=await Promise.all([getAllStoredPhotos(),getAllSourcePdfs()]);
+  const recipes=[...(db.recipes||[]),...(db.pendingMuseRecipes||[])];
+  const usedPhotoRefs=collectRecipePhotoRefs(recipes);
+  const usedPhotoIds=new Set([...usedPhotoRefs].map(ref=>ref.slice(PHOTO_REF.length)));
+  const usedDocumentIds=new Set(recipes.flatMap(recipe=>Array.isArray(recipe?.sourceDocumentIds)?recipe.sourceDocumentIds:[]));
+  const orphanPhotos=photos.filter(photo=>photo?.id&&!usedPhotoIds.has(photo.id));
+  const orphanDocs=docs.filter(doc=>doc?.id&&!usedDocumentIds.has(doc.id));
+  const orphanPhotoBytes=orphanPhotos.reduce((sum,item)=>sum+(item?.blob instanceof Blob?item.blob.size:Number(item?.size)||0),0);
+  const orphanDocBytes=orphanDocs.reduce((sum,item)=>sum+(item?.blob instanceof Blob?item.blob.size:Number(item?.size)||0),0);
+  parts.push("Inventaire des médias non associés aux recettes : "+orphanPhotos.length+" photo(s) ("+format(orphanPhotoBytes)+") et "+orphanDocs.length+" PDF ("+format(orphanDocBytes)+").");
+  parts.push("Ces fichiers ne sont référencés par aucune recette ni fiche en attente au moment du contrôle. Ils peuvent toutefois appartenir à un import en cours ou interrompu : aucun fichier n’a été supprimé.");
   parts.push("Cette estimation concerne l’ensemble des données du site, pas uniquement les recettes. Elle reste indicative.");
   status.textContent=parts.join("\n");
  }catch(error){
-  console.warn("Vérification du stockage impossible",error);
+  console.warn("Vérification du stockage et des médias impossible",error);
   status.classList.add("error");
-  status.textContent="Impossible de mesurer le stockage pour le moment. Télécharge une sauvegarde complète avant toute opération de nettoyage.";
+  status.textContent="Impossible de terminer l’inventaire des médias locaux. Aucun fichier n’a été modifié ni supprimé. Télécharge une sauvegarde complète avant toute opération de nettoyage.";
  }
 }
 async function requestPersistentStorage(){
