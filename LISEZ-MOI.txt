@@ -1,4 +1,4 @@
-CARNET DE CUISINE — V16.6.56
+CARNET DE CUISINE — V16.6.57
 
 Application web progressive (PWA) de gestion personnelle des recettes, menus et listes de courses.
 
@@ -41,5 +41,5 @@ LIMITES ET PRÉCAUTIONS
 - Après une mise à jour, si l'ancienne interface reste affichée, fermer puis rouvrir l'application ; le cache PWA peut mettre un court délai à se renouveler.
 
 VERSION DOCUMENTAIRE
-- Cette documentation correspond au code de l'application V16.6.56.
+- Cette documentation correspond au code de l'application V16.6.57.
 - Vérifier le numéro affiché dans l'application et l'état du déploiement GitHub avant de conclure qu'une mise à jour est disponible sur tous les appareils.
