@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.5</title>
+<title>Carnet de Cuisine — V16.6.6</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -935,7 +935,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de médias encodés (photos et PDF). Sur un téléphone, sa création peut prendre du temps et demander beaucoup de mémoire. Continuer ?"))return;
   const sourceDocuments=[];for(const d of validDocs)sourceDocuments.push({id:d.id,name:d.name,mimeType:d.mimeType,size:d.size,createdAt:d.createdAt,data:await blobToDataUrl(d.blob)});
   const storedPhotos=[];for(const p of validPhotos)storedPhotos.push({id:p.id,mimeType:p.mimeType||p.blob.type,size:p.size||p.blob.size,createdAt:p.createdAt,data:await blobToDataUrl(p.blob)});
-  const payload={app:"Carnet de Cuisine",version:"16.6.5",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
+  const payload={app:"Carnet de Cuisine",version:"16.6.6",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-4.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+storedPhotos.length+" photo(s) et "+sourceDocuments.length+" PDF.");
@@ -1502,7 +1502,7 @@ async function compressBatchPhoto(file){
  }finally{URL.revokeObjectURL(url)}
 }
 function batchRecipePrompt(){return `Tu analyses UNE PHOTO qui peut contenir UNE OU PLUSIEURS recettes distinctes (par exemple une page de magazine, un collage, plusieurs fiches ou plusieurs encadrés). Repère toutes les recettes réellement présentes. Sépare-les strictement : ne fusionne jamais les ingrédients ou étapes de deux recettes. Pour chaque recette retourne title, category (choisie si possible parmi : ${CATS.join(", ")}), categories (array), servings, time, temperature, difficulty (Facile/Moyen/Technique ou vide), ingredients (array de chaînes), steps (array de chaînes), notes, missing. Lis fidèlement le contenu visible. Une recette = un objet dans recipes. Ignore les titres de plats sans instructions exploitables. N'invente jamais des quantités ni des étapes. Réponds exclusivement en JSON : {"recipes":[...]}. Si une seule recette est visible, retourne un tableau contenant un seul objet. Si aucune recette identifiable, retourne {"recipes":[]}.`}
-async function addBatchFiles(files){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0;for(const f of files){if(!f.type.startsWith("image/"))continue;const sig=`${f.name}|${f.size}|${f.lastModified}`;if(seen.has(sig))continue;const blob=await compressBatchPhoto(f);await batchPut({id:uid(),name:f.name,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}await renderBatch();toast(`${added} photo(s) ajoutée(s) à la file.`)}
+async function addBatchFiles(files){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(!f.type.startsWith("image/")){skipped++;continue}const sig=`${f.name}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const blob=await compressBatchPhoto(f);await batchPut({id:uid(),name:f.name,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push(f.name+": "+(error?.message||"échec de préparation"));console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed)}
 async function renderBatch(){
  batchPreviewUrls.forEach(u=>URL.revokeObjectURL(u));batchPreviewUrls=[];
  const all=await batchAll(),done=all.filter(x=>x.status==="done"),errors=all.filter(x=>x.status==="error"),pending=all.filter(x=>x.status==="pending"||x.status==="processing");
