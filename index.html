@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.2</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.7</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -1524,7 +1524,7 @@ async function readZipEntries(file,onProgress){
   if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("Décompression ZIP indisponible : mettez Chrome à jour.");try{blob=await new Response(part.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob()}catch(e){throw new Error("Décompression impossible : "+name)}}
   const type=pdf?"application/pdf":low.endsWith(".png")?"image/png":low.endsWith(".webp")?"image/webp":low.endsWith(".gif")?"image/gif":low.endsWith(".bmp")?"image/bmp":"image/jpeg";
   const extracted=new File([blob],name.split("/").pop(),{type,lastModified:file.lastModified});
-  if(img){await addBatchFiles([extracted]);images++}else{await addPdfBatchFiles([extracted]);pdfs++}
+  if(img){await addBatchFiles([extracted]);if(images===0)runBatch();images++}else{await addPdfBatchFiles([extracted]);pdfs++}
   onProgress({done:n+1,total:count,images,pdfs,ignored,name});
  }
  return {images,pdfs,ignored};
