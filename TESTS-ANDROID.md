@@ -73,6 +73,7 @@ Résultat attendu : les tâches interrompues restent identifiables et reprenable
 - [ ] Ouvrir plusieurs photos, y compris une photo de galerie.
 - [ ] Ouvrir le PDF source associé à une recette.
 - [ ] Vérifier les listes de courses et le planning.
+- [ ] Si des fiches Muse sont en attente, vérifier aussi leurs photos, galeries et PDF associés.
 - [ ] Vérifier l'historique et les files d'import si elles étaient présentes dans la sauvegarde.
 
 Résultat attendu : les données et les médias sont accessibles après restauration, et les liens entre recettes et documents sont conservés.
