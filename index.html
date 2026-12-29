@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.33</title>
+<title>Carnet de Cuisine — V16.6.34</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -469,12 +469,13 @@ function openPhotoDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in
 async function deletePhotoRef(ref){if(typeof ref!=="string"||!ref.startsWith(PHOTO_REF))return;const id=ref.slice(PHOTO_REF.length),d=await openPhotoDB();return new Promise((resolve,reject)=>{let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;try{d.close()}catch(_){}fn(value)};let tx;try{tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).delete(id);tx.oncomplete=()=>{for(const [dataUrl,cachedId] of photoIdsByDataUrl)if(cachedId===id)photoIdsByDataUrl.delete(dataUrl);const url=photoObjectUrls.get(id);if(url)URL.revokeObjectURL(url);photoObjectUrls.delete(id);finish(resolve)};tx.onerror=()=>finish(reject,tx.error||new Error("Suppression de photo impossible."));tx.onabort=()=>finish(reject,tx.error||new Error("Suppression de photo interrompue."))}catch(e){finish(reject,e)}})}
 function collectRecipePhotoRefs(recipes){const refs=new Set();for(const recipe of Array.isArray(recipes)?recipes:[]){if(typeof recipe?.image==="string"&&recipe.image.startsWith(PHOTO_REF))refs.add(recipe.image);if(Array.isArray(recipe?.gallery))for(const value of recipe.gallery)if(typeof value==="string"&&value.startsWith(PHOTO_REF))refs.add(value)}return refs}
 async function cleanupRemovedRecipePhotos(removedRecipes){
+ // Les médias sont conservés après suppression d'une recette.
+ // Un autre onglet ou un import interrompu peut encore dépendre de ces fichiers.
+ // L'inventaire de stockage les signale comme non associés ; aucune suppression automatique.
  const candidates=collectRecipePhotoRefs(removedRecipes);
- if(!candidates.size)return {deleted:0,failed:0};
  const stillUsed=collectRecipePhotoRefs([...(db.recipes||[]),...(db.pendingMuseRecipes||[])]);
- const unused=[...candidates].filter(ref=>!stillUsed.has(ref));
- const results=await Promise.allSettled(unused.map(ref=>deletePhotoRef(ref)));
- return {deleted:results.filter(x=>x.status==="fulfilled").length,failed:results.filter(x=>x.status==="rejected").length};
+ const retained=[...candidates].filter(ref=>!stillUsed.has(ref));
+ return {deleted:0,failed:0,retained:retained.length};
 }
 async function storePhotoBlob(blob){if(!(blob instanceof Blob))throw new Error("Photo invalide : impossible de l'enregistrer.");const id=uid(),d=await openPhotoDB();return new Promise((resolve,reject)=>{let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;try{d.close()}catch(_){}fn(value)};let tx;try{tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).put({id,blob,mimeType:blob.type||"image/jpeg",size:blob.size,createdAt:Date.now()});tx.oncomplete=()=>finish(resolve,PHOTO_REF+id);tx.onerror=()=>finish(reject,tx.error||new Error("Impossible de conserver une photo."));tx.onabort=()=>finish(reject,tx.error||new Error("Enregistrement de la photo interrompu."))}catch(e){finish(reject,e)}})}
 async function storePhotoDataUrl(data){if(typeof data!=="string"||!data.startsWith("data:image/"))return data;if(photoIdsByDataUrl.has(data))return photoIdsByDataUrl.get(data);const id=uid(),blob=dataUrlToBlob(data),d=await openPhotoDB();return new Promise((resolve,reject)=>{let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;try{d.close()}catch(_){}fn(value)};let tx;try{tx=d.transaction(PHOTO_STORE,"readwrite");tx.objectStore(PHOTO_STORE).put({id,blob,mimeType:blob.type||"image/jpeg",size:blob.size,createdAt:Date.now()});tx.oncomplete=()=>{photoIdsByDataUrl.set(data,id);finish(resolve,id)};tx.onerror=()=>finish(reject,tx.error||new Error("Impossible de conserver une photo."));tx.onabort=()=>finish(reject,tx.error||new Error("Enregistrement de la photo interrompu."))}catch(e){finish(reject,e)}})}
@@ -1060,7 +1061,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.33",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.34",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -1073,7 +1074,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-33.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-34.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -2239,7 +2240,7 @@ function mergeDuplicateRecipes(idA,idB){
  }
  render();toast("Recettes fusionnées. La fiche la plus complète a été conservée. L'analyse n'a pas été relancée.");
 }
-async function deleteSelectedDuplicateRecipes(){const ids=[...$("duplicateResults").querySelectorAll("[data-delete-duplicate]:checked")].map(x=>x.dataset.deleteDuplicate);if(!ids.length)return;const names=ids.map(id=>db.recipes.find(r=>r.id===id)?.title||"Recette").slice(0,6);if(!confirm("Supprimer définitivement "+ids.length+" recette(s) ?\n\n"+names.join("\n")+(ids.length>6?"\n…":"")+"\n\nLes autres recettes et leurs photos ne seront pas supprimées."))return;const set=new Set(ids),removed=db.recipes.filter(r=>set.has(r.id)),previousRecipes=db.recipes.slice(),previousPlan={...(db.plan||{})};db.recipes=db.recipes.filter(r=>!set.has(r.id));Object.keys(db.plan||{}).forEach(k=>{if(set.has(db.plan[k]))delete db.plan[k]});if(!save()){db.recipes=previousRecipes;db.plan=previousPlan;toast("Suppression annulée : la sauvegarde a échoué. Les recettes ont été restaurées.");render();return}let cleanup={deleted:0,failed:0};try{cleanup=await cleanupRemovedRecipePhotos(removed)}catch(error){cleanup.failed=1;console.error("Nettoyage des photos des doublons impossible.",error)}scanAllRecipeDuplicates();render();toast(ids.length+" recette(s) supprimée(s)."+(cleanup.deleted?" "+cleanup.deleted+" photo(s) inutilisée(s) libérée(s).":"")+(cleanup.failed?" Certaines photos inutilisées n’ont pas pu être nettoyées et sont conservées.":""))}
+async function deleteSelectedDuplicateRecipes(){const ids=[...$("duplicateResults").querySelectorAll("[data-delete-duplicate]:checked")].map(x=>x.dataset.deleteDuplicate);if(!ids.length)return;const names=ids.map(id=>db.recipes.find(r=>r.id===id)?.title||"Recette").slice(0,6);if(!confirm("Supprimer définitivement "+ids.length+" recette(s) ?\n\n"+names.join("\n")+(ids.length>6?"\n…":"")+"\n\nLes autres recettes et leurs photos ne seront pas supprimées."))return;const set=new Set(ids),removed=db.recipes.filter(r=>set.has(r.id)),previousRecipes=db.recipes.slice(),previousPlan={...(db.plan||{})};db.recipes=db.recipes.filter(r=>!set.has(r.id));Object.keys(db.plan||{}).forEach(k=>{if(set.has(db.plan[k]))delete db.plan[k]});if(!save()){db.recipes=previousRecipes;db.plan=previousPlan;toast("Suppression annulée : la sauvegarde a échoué. Les recettes ont été restaurées.");render();return}let cleanup={deleted:0,failed:0};try{cleanup=await cleanupRemovedRecipePhotos(removed)}catch(error){cleanup.failed=1;console.error("Nettoyage des photos des doublons impossible.",error)}scanAllRecipeDuplicates();render();toast(ids.length+" recette(s) supprimée(s)."+(cleanup.deleted?" "+cleanup.deleted+" photo(s) inutilisée(s) libérée(s).":"")+(cleanup.failed?" Certaines photos inutilisées n’ont pas pu être nettoyées et sont conservées.":"")+(cleanup.retained?" "+cleanup.retained+" photo(s) liée(s) aux fiches supprimées conservée(s) dans le stockage, sans suppression automatique.":""))}
 function clearPhotoAudit(){photoAuditFiles=[];$("auditPhotoFiles").value="";$("photoAuditResults").innerHTML="";$("photoAuditProgress").style.width="0%";$("photoAuditStatus").textContent="Aucune photo sélectionnée."}
 async function runPhotoAudit(){
  if(photoAuditRunning)return;if(!getGeminiKey()){toast("Configurez d'abord votre clé Gemini.");return}if(!photoAuditFiles.length){toast("Sélectionnez d'abord les photos.");return}
