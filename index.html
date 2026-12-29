@@ -1509,15 +1509,17 @@ async function readZipEntries(file,onProgress){
  if(eocd<0)throw new Error("Archive ZIP invalide ou fin d’archive introuvable.");
  const count=tail.getUint16(eocd+10,true),centralSize=tail.getUint32(eocd+12,true),centralOffset=tail.getUint32(eocd+16,true);
  if(count===0xffff||centralSize===0xffffffff||centralOffset===0xffffffff)throw new Error("Format ZIP64 non encore pris en charge.");
- const central=new DataView(await file.slice(centralOffset,centralOffset+centralSize).arrayBuffer());let pos=0,images=0,pdfs=0,ignored=0;
+ const central=new DataView(await file.slice(centralOffset,centralOffset+centralSize).arrayBuffer());let pos=0,images=0,pdfs=0,ignored=0,expandedBytes=0;
  for(let n=0;n<count;n++){
   if(pos+46>central.byteLength||central.getUint32(pos,true)!==0x02014b50)throw new Error("Répertoire ZIP endommagé.");
-  const flags=central.getUint16(pos+8,true),method=central.getUint16(pos+10,true),size=central.getUint32(pos+20,true),nl=central.getUint16(pos+28,true),el=central.getUint16(pos+30,true),cl=central.getUint16(pos+32,true),off=central.getUint32(pos+42,true);
+  const flags=central.getUint16(pos+8,true),method=central.getUint16(pos+10,true),size=central.getUint32(pos+20,true),expanded=central.getUint32(pos+24,true),nl=central.getUint16(pos+28,true),el=central.getUint16(pos+30,true),cl=central.getUint16(pos+32,true),off=central.getUint32(pos+42,true);
   const name=new TextDecoder().decode(new Uint8Array(await file.slice(centralOffset+pos+46,centralOffset+pos+46+nl).arrayBuffer())).replace(/\\/g,"/");
   pos+=46+nl+el+cl;
   if(name.endsWith("/")||name.startsWith("__MACOSX/")||name.split("/").some(x=>x.startsWith("."))){ignored++;continue}
   const low=name.toLowerCase(),img=/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(low),pdf=low.endsWith(".pdf");
   if(!img&&!pdf){ignored++;continue}
+  if(expanded>(pdf?15:40)*1024*1024){ignored++;onProgress({done:n+1,total:count,images,pdfs,ignored,name});continue}
+  expandedBytes+=expanded;if(expandedBytes>500*1024*1024)throw new Error("Archive trop volumineuse : limite de sécurité de 500 Mo de fichiers extraits.");
   if(flags&1)throw new Error("Fichier ZIP chiffré : "+name);
   if(method!==0&&method!==8)throw new Error("Compression non prise en charge : "+name);
   const local=new DataView(await file.slice(off,off+30).arrayBuffer());if(local.getUint32(0,true)!==0x04034b50)throw new Error("En-tête invalide : "+name);
@@ -1525,7 +1527,7 @@ async function readZipEntries(file,onProgress){
   if(method===8){if(typeof DecompressionStream==="undefined")throw new Error("Décompression ZIP indisponible : mettez Chrome à jour.");try{blob=await new Response(part.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob()}catch(e){throw new Error("Décompression impossible : "+name)}}
   const type=pdf?"application/pdf":low.endsWith(".png")?"image/png":low.endsWith(".webp")?"image/webp":low.endsWith(".gif")?"image/gif":low.endsWith(".bmp")?"image/bmp":"image/jpeg";
   const extracted=new File([blob],name.split("/").pop(),{type,lastModified:file.lastModified});
-  Object.defineProperty(extracted,"zipPath",{value:name});
+  Object.defineProperty(extracted,"zipPath",{value:file.name+" / "+name});
   if(img){await addBatchFiles([extracted]);if(images===0)runBatch();images++}else{await addPdfBatchFiles([extracted]);if(pdfs===0)runPdfBatch();pdfs++}
   onProgress({done:n+1,total:count,images,pdfs,ignored,name});
  }
@@ -1534,12 +1536,13 @@ async function readZipEntries(file,onProgress){
 async function addBatchZipFiles(files){
  batchZipImportActive=true;
  const status=$("batchZipStatus");let images=0,pdfs=0,ignored=0,errors=[];
- for(const zip of files){if(!zip.name.toLowerCase().endsWith(".zip"))continue;if(status)status.textContent="Décompression de "+zip.name+"…";
-  try{const r=await readZipEntries(zip,p=>{if(status)status.textContent=zip.name+" · "+p.done+"/"+p.total+" éléments · "+p.images+" photos · "+p.pdfs+" PDF";});images+=r.images;pdfs+=r.pdfs;ignored+=r.ignored}catch(e){errors.push(zip.name+" : "+(e.message||"erreur"))}}
- if(status)status.textContent=images+" photo(s), "+pdfs+" PDF ajouté(s), "+ignored+" fichier(s) ignoré(s).";
- if(images)runBatch();if(pdfs)runPdfBatch();
- toast(errors.length?errors.join(" · ").slice(0,350):"ZIP traité(s) : "+images+" photo(s) et "+pdfs+" PDF ajoutés.");
- batchZipImportActive=false;
+ try{
+  for(const zip of files){if(!zip.name.toLowerCase().endsWith(".zip"))continue;if(status)status.textContent="Décompression de "+zip.name+"…";
+   try{const r=await readZipEntries(zip,p=>{if(status)status.textContent=zip.name+" · "+p.done+"/"+p.total+" éléments · "+p.images+" photos · "+p.pdfs+" PDF";});images+=r.images;pdfs+=r.pdfs;ignored+=r.ignored}catch(e){errors.push(zip.name+" : "+(e.message||"erreur"))}}
+  if(status)status.textContent=images+" photo(s), "+pdfs+" PDF ajouté(s), "+ignored+" fichier(s) ignoré(s).";
+  if(images)runBatch();if(pdfs)runPdfBatch();
+  toast(errors.length?errors.join(" · ").slice(0,350):"ZIP traité(s) : "+images+" photo(s) et "+pdfs+" PDF ajoutés.");
+ }finally{batchZipImportActive=false}
 }
 async function addBatchFiles(files){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(!f.type.startsWith("image/")){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const blob=await compressBatchPhoto(f);await batchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push(f.name+": "+(error?.message||"échec de préparation"));console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed)}
 async function renderBatch(){
