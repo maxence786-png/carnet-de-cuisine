@@ -1,4 +1,4 @@
-CARNET DE CUISINE — V16.6.60
+CARNET DE CUISINE — V16.6.61
 
 Application web progressive (PWA) de gestion personnelle des recettes, menus et listes de courses.
 
