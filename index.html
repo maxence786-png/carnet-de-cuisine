@@ -2535,20 +2535,27 @@ async function approveMuseRecipe(id){
  const recipe={id:uid(),title:pending.title,category:validCategory(pending.category,pending.title),categories:canonicalCategoryList(pending.categories,pending.category),servings:pending.servings||0,time:pending.time||"",temperature:pending.temperature||"",difficulty:pending.difficulty||"",url:validHttpUrl(pending.url),sourceUrls:(pending.sourceUrls||[]).map(validHttpUrl).filter(Boolean),ingredients:pending.ingredients||[],steps:pending.steps||[],rating:0,tags:pending.tags||[],notes:pending.notes||"Importée depuis Muse — à vérifier selon la vidéo originale.",image:pending.image||"",gallery:Array.isArray(pending.gallery)?pending.gallery.slice(0,5):[],sourceDocumentIds:Array.isArray(pending.sourceDocumentIds)?pending.sourceDocumentIds.slice():[],favorite:false,cookedDates:[],created:Date.now()};
  if(!confirm("Ajouter « "+recipe.title+" » à Mes recettes ? Tu confirmes avoir relu les ingrédients et les étapes ?"))return;
  if(!confirmNoDuplicates([recipe],"l’ajout de cette recette depuis Muse"))return;
- const previousRecipes=db.recipes.slice(),previousPending=db.pendingMuseRecipes.slice(),stagedPhotoRefs=[];
+ const previousRecipes=db.recipes.slice(),previousPending=db.pendingMuseRecipes.slice(),stagedPhotoRefs=[];let committed=false;
  const batch=(db.museImportHistory||[]).find(x=>x.id===pending.importBatchId);
  try{
   await prepareRecipePhotos(recipe,stagedPhotoRefs);
   db.recipes.push(recipe);db.pendingMuseRecipes=db.pendingMuseRecipes.filter(x=>x.id!==id);
   if(batch){batch.pending=Math.max(0,(batch.pending||0)-1);batch.approved=(batch.approved||0)+1}
   if(!save())throw new Error("La recette n’a pas pu être enregistrée. La fiche reste en attente et ses médias sont conservés.");
-  render();renderMusePending();toast("Recette validée et ajoutée à ta bibliothèque, avec ses photos et PDF.");
+  committed=true;
+  try{render();renderMusePending();toast("Recette validée et ajoutée à ta bibliothèque, avec ses photos et PDF.");}
+  catch(renderError){console.error("Recette Muse enregistrée, mais affichage à actualiser.",renderError);toast("La recette et ses médias sont enregistrés. Recharge l’application pour actualiser l’affichage.");}
  }catch(error){
-  db.recipes=previousRecipes;db.pendingMuseRecipes=previousPending;
-  if(batch){batch.pending=(batch.pending||0)+1;batch.approved=Math.max(0,(batch.approved||0)-1)}
-  const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));
-  if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec de validation Muse.");
-  toast(error.message||"Impossible de valider cette fiche Muse.");
+  if(!committed){
+   db.recipes=previousRecipes;db.pendingMuseRecipes=previousPending;
+   if(batch){batch.pending=(batch.pending||0)+1;batch.approved=Math.max(0,(batch.approved||0)-1)}
+   const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));
+   if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec de validation Muse.");
+   toast(error.message||"Impossible de valider cette fiche Muse.");
+  }else{
+   console.error("Fiche Muse enregistrée ; une opération d’interface a échoué.",error);
+   toast("La recette a bien été enregistrée. Recharge l’application pour vérifier son affichage.");
+  }
  }
 }
 function rejectMuseRecipe(id){
