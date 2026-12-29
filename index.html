@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.2</title>
+<title>Carnet de Cuisine — V16.6.3</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -935,7 +935,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de médias encodés (photos et PDF). Sur un téléphone, sa création peut prendre du temps et demander beaucoup de mémoire. Continuer ?"))return;
   const sourceDocuments=[];for(const d of validDocs)sourceDocuments.push({id:d.id,name:d.name,mimeType:d.mimeType,size:d.size,createdAt:d.createdAt,data:await blobToDataUrl(d.blob)});
   const storedPhotos=[];for(const p of validPhotos)storedPhotos.push({id:p.id,mimeType:p.mimeType||p.blob.type,size:p.size||p.blob.size,createdAt:p.createdAt,data:await blobToDataUrl(p.blob)});
-  const payload={app:"Carnet de Cuisine",version:"16.6.2",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
+  const payload={app:"Carnet de Cuisine",version:"16.6.3",backupFormat:2,exportedAt:new Date().toISOString(),...db,sourceDocuments,photos:storedPhotos};
   const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-0.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+storedPhotos.length+" photo(s) et "+sourceDocuments.length+" PDF.");
@@ -1262,10 +1262,13 @@ async function saveGeminiSettings(){
 }
 function fileToBase64(file){
  return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");
-  reader.onerror=()=>reject(new Error("Impossible de lire le fichier sélectionné."));
-  reader.readAsDataURL(file);
+  const reader=new FileReader();let settled=false;
+  const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);reader.onload=null;reader.onerror=null;reader.onabort=null;fn(value)};
+  const timer=setTimeout(()=>{try{reader.abort()}catch(_){}finish(reject,new Error("La lecture de la photo dépasse 30 secondes. Réessayez."))},30000);
+  reader.onload=()=>{const value=String(reader.result||"").split(",")[1]||"";finish(value?resolve:reject,value||new Error("Photo vide ou illisible."))};
+  reader.onerror=()=>finish(reject,new Error("Impossible de lire le fichier sélectionné."));
+  reader.onabort=()=>finish(reject,new Error("Lecture de la photo interrompue."));
+  try{reader.readAsDataURL(file)}catch(error){finish(reject,error)}
  });
 }
 async function geminiGenerate(parts,model=getGeminiModel(),apiKey=getGeminiKey()){
@@ -1489,7 +1492,14 @@ async function importBulkRecipes(){
  }
 }
 async function compressBatchPhoto(file){
- const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("Image illisible"))});const scale=Math.min(1,1400/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext("2d",{alpha:false}).drawImage(img,0,0,c.width,c.height);return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("Compression impossible")),"image/jpeg",.78))}finally{URL.revokeObjectURL(url)}
+ const url=URL.createObjectURL(file);try{
+  const img=new Image();
+  await new Promise((res,rej)=>{let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=null;img.onerror=null;fn(value)};const timer=setTimeout(()=>finish(rej,new Error("La photo met trop de temps à être décodée. Vérifiez le fichier puis réessayez.")),30000);img.onload=()=>finish(res);img.onerror=()=>finish(rej,new Error("Image illisible"));img.src=url});
+  if(!img.naturalWidth||!img.naturalHeight)throw new Error("Dimensions de photo invalides.");
+  const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=c.getContext("2d",{alpha:false});if(!ctx)throw new Error("Préparation graphique indisponible sur cet appareil.");ctx.drawImage(img,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>{let settled=false;const timer=setTimeout(()=>{if(settled)return;settled=true;rej(new Error("La compression de la photo dépasse 30 secondes. Réessayez avec une photo moins volumineuse."))},30000);try{c.toBlob(b=>{if(settled)return;settled=true;clearTimeout(timer);b?res(b):rej(new Error("Compression impossible"))},"image/jpeg",.78)}catch(error){if(!settled){settled=true;clearTimeout(timer);rej(error)}}});
+ }finally{URL.revokeObjectURL(url)}
 }
 function batchRecipePrompt(){return `Tu analyses UNE PHOTO qui peut contenir UNE OU PLUSIEURS recettes distinctes (par exemple une page de magazine, un collage, plusieurs fiches ou plusieurs encadrés). Repère toutes les recettes réellement présentes. Sépare-les strictement : ne fusionne jamais les ingrédients ou étapes de deux recettes. Pour chaque recette retourne title, category (choisie si possible parmi : ${CATS.join(", ")}), categories (array), servings, time, temperature, difficulty (Facile/Moyen/Technique ou vide), ingredients (array de chaînes), steps (array de chaînes), notes, missing. Lis fidèlement le contenu visible. Une recette = un objet dans recipes. Ignore les titres de plats sans instructions exploitables. N'invente jamais des quantités ni des étapes. Réponds exclusivement en JSON : {"recipes":[...]}. Si une seule recette est visible, retourne un tableau contenant un seul objet. Si aucune recette identifiable, retourne {"recipes":[]}.`}
 async function addBatchFiles(files){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0;for(const f of files){if(!f.type.startsWith("image/"))continue;const sig=`${f.name}|${f.size}|${f.lastModified}`;if(seen.has(sig))continue;const blob=await compressBatchPhoto(f);await batchPut({id:uid(),name:f.name,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}await renderBatch();toast(`${added} photo(s) ajoutée(s) à la file.`)}
