@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.46</title>
+<title>Carnet de Cuisine — V16.6.47</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.46</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.47</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.6.46</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.6.47</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -414,6 +414,22 @@ function showImportHistory(){
 }
 function normalizeExtractedRecipes(value){return (Array.isArray(value)?value:[]).filter(r=>r&&typeof r==="object"&&(String(r.title||"").trim()||normalizeTextList(r.ingredients).length||normalizeTextList(r.steps).length)).map(normalizeExtractedRecipe)}
 function hasImportSourceKey(key){return (db.recipes||[]).some(recipe=>recipe.importSourceKey===key||(Array.isArray(recipe.importSourceKeys)&&recipe.importSourceKeys.includes(key)))}
+async function fingerprintImportFile(file,displayName){
+ const fallback="meta:"+[displayName||file.name||"",file.size||0,file.lastModified||0].join("|");
+ try{if(!globalThis.crypto?.subtle||typeof file.arrayBuffer!=="function"||file.size>20*1024*1024)return fallback;const bytes=await file.arrayBuffer(),digest=await crypto.subtle.digest("SHA-256",bytes);return "sha256:"+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("")}
+ catch(e){console.warn("Empreinte du fichier indisponible, repli sur les métadonnées",e);return fallback}
+}
+function hasImportedFileRecipe(job,index){const key=job?.sourceFingerprint;if(!key)return false;const record=(db.importedFiles||[]).find(x=>x.fingerprint===key);return !!record&&Array.isArray(record.importedIndexes)&&record.importedIndexes.includes(index)}
+function registerImportedFileRecipe(job,index,recipeCount){
+ const key=job?.sourceFingerprint;if(!key)return;db.importedFiles=Array.isArray(db.importedFiles)?db.importedFiles:[];
+ let record=db.importedFiles.find(x=>x.fingerprint===key);
+ if(!record){record={fingerprint:key,name:String(job.name||""),kind:String(job.name||"").toLowerCase().endsWith(".pdf")?"pdf":"photo",importedIndexes:[],recipeCount:0,complete:false,updatedAt:Date.now()};db.importedFiles.push(record)}
+ record.importedIndexes=Array.isArray(record.importedIndexes)?record.importedIndexes:[];
+ if(!record.importedIndexes.includes(index))record.importedIndexes.push(index);
+ record.recipeCount=Math.max(Number(record.recipeCount)||0,Number(recipeCount)||0);
+ record.complete=record.recipeCount>0&&record.importedIndexes.length>=record.recipeCount;record.updatedAt=Date.now();
+ if(db.importedFiles.length>3000)db.importedFiles=db.importedFiles.slice(-3000);
+}
 function recipeImportQualityIssues(recipe){
  const issues=[];
  if(!String(recipe?.title||"").trim())issues.push("titre absent");
@@ -504,7 +520,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const lines=s=>s.split(/\r?\n/).map(x=>x.trim().replace(/^[-•*]\s*/,"").replace(/^\d+[\).]\s*/,"")).filter(Boolean);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(serializedDatabase()));$("status").textContent="Enregistré sur cet appareil";return true}catch(e){console.error("Échec de sauvegarde du carnet",e);const quota=e?.name==="QuotaExceededError"||e?.code===22||e?.code===1014;toast(quota?"Stockage du navigateur presque plein ou saturé. Exportez une sauvegarde avant de supprimer des données, puis libérez de l’espace. Les dernières modifications ne sont pas enregistrées.":"Sauvegarde impossible : vérifiez l’espace disponible et les autorisations du navigateur. Les dernières modifications ne sont pas confirmées comme sauvegardées.");return false}}
-async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[],importHistory:Array.isArray(x.importHistory)?x.importHistory:[]};ensureShoppingLists();let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan&&typeof x.plan==="object"?x.plan:{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]};ensureShoppingLists()}catch(_){db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[]}}toast("Le chargement de certains médias a échoué. Les données enregistrées sont conservées : ne videz pas le stockage du navigateur et exportez une sauvegarde dès que possible.")}}
+async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[],importHistory:Array.isArray(x.importHistory)?x.importHistory:[],importedFiles:Array.isArray(x.importedFiles)?x.importedFiles:[]};ensureShoppingLists();let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan&&typeof x.plan==="object"?x.plan:{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[],importHistory:Array.isArray(x.importHistory)?x.importHistory:[],importedFiles:Array.isArray(x.importedFiles)?x.importedFiles:[]};ensureShoppingLists()}catch(_){db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[],importHistory:[],importedFiles:[]}}toast("Le chargement de certains médias a échoué. Les données enregistrées sont conservées : ne videz pas le stockage du navigateur et exportez une sauvegarde dès que possible.")}}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(view+"View").classList.remove("hidden");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));render();if(view==="documents")renderDocumentLibrary();if(view==="audit")refreshDuplicateDeleteButton();if(view==="muse")renderMusePending()}
 function open(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden"}
@@ -1066,7 +1082,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.46",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.47",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -1094,9 +1110,10 @@ async function importBackup(file){
   if(backup.recipes.some(r=>!r||typeof r!=="object"||Array.isArray(r)))throw new Error("La sauvegarde contient une recette invalide.");
   if(backup.shopping.some(x=>!x||typeof x!=="object"||Array.isArray(x)))throw new Error("La liste de courses de la sauvegarde est invalide.");
   // Vérifie aussi les blocs secondaires avant toute écriture IndexedDB.
-  for(const key of ["shoppingLists","pendingMuseRecipes","museImportHistory","importHistory"]){
+  for(const key of ["shoppingLists","pendingMuseRecipes","museImportHistory","importHistory","importedFiles"]){
    if(backup[key]!==undefined&&(!Array.isArray(backup[key])||backup[key].some(item=>!item||typeof item!=="object"||Array.isArray(item))))throw new Error("Le bloc « "+key+" » de la sauvegarde est invalide. Le carnet actuel n'a pas été modifié.");
   }
+  if(backup.importedFiles!==undefined&&backup.importedFiles.some(item=>typeof item.fingerprint!=="string"||!item.fingerprint||!Array.isArray(item.importedIndexes)||item.importedIndexes.some(index=>!Number.isInteger(index)||index<0)))throw new Error("Le registre des fichiers déjà importés est invalide. Le carnet actuel n’a pas été modifié.");
   if(backup.plan!==undefined&&(!backup.plan||typeof backup.plan!=="object"||Array.isArray(backup.plan)))throw new Error("Le planning de la sauvegarde est invalide. Le carnet actuel n'a pas été modifié.");
   if(backup.activeShoppingListId!==undefined&&typeof backup.activeShoppingListId!=="string")throw new Error("La liste de courses active est invalide.");
   const recipeIds=new Set();
@@ -1173,7 +1190,8 @@ async function importBackup(file){
    plan:backup.plan&&typeof backup.plan==="object"&&!Array.isArray(backup.plan)?{...backup.plan}:{},
    pendingMuseRecipes:Array.isArray(backup.pendingMuseRecipes)?backup.pendingMuseRecipes.map(pending=>({...pending,sourceDocumentIds:Array.isArray(pending.sourceDocumentIds)?pending.sourceDocumentIds.map(id=>docMap.get(id)||id):[]})):[],
    museImportHistory:Array.isArray(backup.museImportHistory)?backup.museImportHistory:[],
-   importHistory:Array.isArray(backup.importHistory)?backup.importHistory:[]
+   importHistory:Array.isArray(backup.importHistory)?backup.importHistory:[],
+   importedFiles:Array.isArray(backup.importedFiles)?backup.importedFiles:[]
   };
   for(const item of photos){
    const id=photoMap.get(item.id);
@@ -1756,7 +1774,7 @@ async function addBatchZipFiles(files){
   toast(batchZipCancelRequested?"Décompression interrompue. Les fichiers déjà ajoutés restent dans les files.":(errors.length||failedFiles.length)?summary+" "+details.slice(0,3).join(" · ").slice(0,280):"ZIP traité(s) : "+summary);
  }finally{batchZipImportActive=false}
 }
-async function addBatchFiles(files,silent=false){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!f.type.startsWith("image/")){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const blob=await compressBatchPhoto(f);if(batchZipCancelRequested&&f.zipPath)break;await batchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec de préparation"});console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) réellement ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";if(!silent)toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed);return {added,skipped,failed}}
+async function addBatchFiles(files,silent=false){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!f.type.startsWith("image/")){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const sourceFingerprint=await fingerprintImportFile(f,displayName);if((db.importedFiles||[]).some(x=>x.fingerprint===sourceFingerprint&&x.complete)){skipped++;continue}const blob=await compressBatchPhoto(f);if(batchZipCancelRequested&&f.zipPath)break;await batchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,sourceFingerprint,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec de préparation"});console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) réellement ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";if(!silent)toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed);return {added,skipped,failed}}
 async function renderBatch(){
  batchPreviewUrls.forEach(u=>URL.revokeObjectURL(u));batchPreviewUrls=[];
  const all=await batchAll(),done=all.filter(x=>x.status==="done"),errors=all.filter(x=>x.status==="error"),pending=all.filter(x=>x.status==="pending"||x.status==="processing");
@@ -1842,7 +1860,7 @@ async function importBatchSelectedUnlocked(){
   const all=await batchAll(),chosen=[];
   for(const x of all.filter(a=>a.status==="done")){
    const recipes=Array.isArray(x.recipes)?x.recipes:(x.recipe?[{...x.recipe,selected:x.selected!==false}]:[]);
-   for(let i=0;i<recipes.length;i++)if(recipes[i].selected===true||(!Object.prototype.hasOwnProperty.call(recipes[i],"selected")&&x.selected===true)){const importSourceKey="photo:"+x.id+":"+i;if(!hasImportSourceKey(importSourceKey))chosen.push({job:x,recipe:recipes[i],index:i,importSourceKey});}
+   for(let i=0;i<recipes.length;i++)if(recipes[i].selected===true||(!Object.prototype.hasOwnProperty.call(recipes[i],"selected")&&x.selected===true)){const importSourceKey="photo:"+x.id+":"+i;if(!hasImportSourceKey(importSourceKey)&&!hasImportedFileRecipe(x,i))chosen.push({job:x,recipe:recipes[i],index:i,importSourceKey});}
   }
   if(!chosen.length){toast("Aucune nouvelle recette à importer : les recettes sélectionnées semblent déjà enregistrées, ou aucune n’est cochée.");return}
   if(!confirmRecipeImportQuality(chosen.map(x=>x.recipe),"l’importation des photos"))return;
@@ -1863,7 +1881,7 @@ async function importBatchSelectedUnlocked(){
   }else toast("Gros import : mode allégé activé. Les rapprochements automatiques sont désactivés pour ce lot.");
   const newGroups=groups.filter(g=>!g.attachToExisting);
   if(!confirmNoDuplicates(newGroups.map(g=>g.recipe),"l’importation des nouvelles recettes"))return;
-  const now=Date.now(),before=db.recipes.length,changedRecipes=new Map(),addedPhotoData=new Map(),stagedPhotoRefs=[],storedPhotoRefsByJob=new Map();let committed=false;
+  const now=Date.now(),before=db.recipes.length,changedRecipes=new Map(),addedPhotoData=new Map(),stagedPhotoRefs=[],storedPhotoRefsByJob=new Map(),previousImportedFiles=JSON.parse(JSON.stringify(db.importedFiles||[]));let committed=false;
   try{
    for(let i=0;i<groups.length;i++){
     const group=groups[i],photoRefsByJob=new Map();
@@ -1898,6 +1916,7 @@ async function importBatchSelectedUnlocked(){
     // Laisse Android actualiser l'interface et libérer les références temporaires.
     if(i%2===1)await new Promise(resolve=>setTimeout(resolve,0));
    }
+   for(const item of chosen){const count=(Array.isArray(item.job.recipes)?item.job.recipes:(item.job.recipe?[item.job.recipe]:[])).length;registerImportedFileRecipe(item.job,item.index,count)}
    if(!save())throw new Error("La sauvegarde du carnet a échoué. Les résultats restent dans la file d'importation.");
    committed=true;
    const detectedCount=all.filter(x=>x.status==="done").reduce((n,x)=>n+(Array.isArray(x.recipes)?x.recipes.length:(x.recipe?1:0)),0),linkedCount=groups.filter(g=>g.attachToExisting).length,createdCount=groups.length-linkedCount;
@@ -1914,7 +1933,7 @@ async function importBatchSelectedUnlocked(){
    const linked=groups.filter(g=>g.attachToExisting).length,created=groups.length-linked;
    toast(created+" nouvelle(s) fiche(s) créée(s) · "+linked+" fiche(s) existante(s) complétée(s).");
   }catch(e){
-   if(!committed){db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}save();const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec d’import.");throw e;}
+   if(!committed){db.importedFiles=previousImportedFiles;db.recipes.splice(before);for(const [id,old] of changedRecipes){const target=db.recipes.find(r=>r.id===id);if(target)Object.assign(target,old)}save();const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec d’import.");throw e;}
    console.error("Recettes enregistrées ; nettoyage de la file incomplet",e);
    toast("Les recettes ont bien été enregistrées. Le nettoyage de la file a échoué : vérifiez le carnet avant de relancer l’import.");
   }
@@ -1954,7 +1973,7 @@ async function clearBatchQueue(){
  }
 }
 
-async function addPdfBatchFiles(files,silent=false){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`));let added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}if(f.size>15*1024*1024){failed.push({name:displayName,error:"PDF supérieur à la limite de 15 Mo"});continue}if(batchZipCancelRequested&&f.zipPath)break;try{await pdfBatchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec d’enregistrement"});console.warn("PDF non ajouté à la file",displayName,error)}}await renderPdfBatch();if(!silent)toast(`${added} PDF réellement ajouté(s) à la file${skipped?" · "+skipped+" ignoré(s)":""}${failed.length?" · "+failed.length+" échec(s)":""}.`);return {added,skipped,failed}}
+async function addPdfBatchFiles(files,silent=false){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`));let added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}const sourceFingerprint=await fingerprintImportFile(f,displayName);if((db.importedFiles||[]).some(x=>x.fingerprint===sourceFingerprint&&x.complete)){skipped++;continue}if(f.size>15*1024*1024){failed.push({name:displayName,error:"PDF supérieur à la limite de 15 Mo"});continue}if(batchZipCancelRequested&&f.zipPath)break;try{await pdfBatchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,sourceFingerprint,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec d’enregistrement"});console.warn("PDF non ajouté à la file",displayName,error)}}await renderPdfBatch();if(!silent)toast(`${added} PDF réellement ajouté(s) à la file${skipped?" · "+skipped+" ignoré(s)":""}${failed.length?" · "+failed.length+" échec(s)":""}.`);return {added,skipped,failed}}
 async function renderPdfBatch(){
  const all=await pdfBatchAll(),done=all.filter(x=>x.status==="done"),pending=all.filter(x=>x.status==="pending"||x.status==="processing"),errors=all.filter(x=>x.status==="error");
  const detected=done.reduce((n,x)=>n+(x.recipes||[]).length,0),selected=done.reduce((n,x)=>n+(x.recipes||[]).filter(r=>r.selected===true).length,0);
@@ -2044,7 +2063,7 @@ async function runPdfBatchUnlocked(){
 async function runPdfBatch(){return withImportLock("carnet-cuisine-pdf-import",runPdfBatchUnlocked)}
 async function importPdfBatchSelectedCore(){
  const all=await pdfBatchAll(),chosen=[];
- for(const x of all.filter(a=>a.status==="done"))for(let i=0;i<(x.recipes||[]).length;i++)if(x.recipes[i].selected===true){const importSourceKey="pdf:"+x.id+":"+i;if(!hasImportSourceKey(importSourceKey))chosen.push({job:x,recipe:x.recipes[i],index:i,importSourceKey})}
+ for(const x of all.filter(a=>a.status==="done"))for(let i=0;i<(x.recipes||[]).length;i++)if(x.recipes[i].selected===true){const importSourceKey="pdf:"+x.id+":"+i;if(!hasImportSourceKey(importSourceKey)&&!hasImportedFileRecipe(x,i))chosen.push({job:x,recipe:x.recipes[i],index:i,importSourceKey})}
  if(!chosen.length){toast("Aucune nouvelle recette PDF à importer : les recettes sélectionnées semblent déjà enregistrées, ou aucune n’est cochée.");return}
  if(!confirmRecipeImportQuality(chosen.map(x=>x.recipe),"l’importation des PDF"))return;
  const allowContinuation=chosen.length<=30,groups=[];
@@ -2057,7 +2076,7 @@ async function importPdfBatchSelectedCore(){
  if(!allowContinuation)toast("Lot PDF important : rapprochement individuel désactivé pour éviter une longue série de confirmations.");
  const newGroups=groups.filter(x=>!x.attachToExisting);
  if(!confirmNoDuplicates(newGroups.map(x=>x.recipe),"l’importation des nouvelles recettes PDF"))return;
- const previousRecipes=JSON.parse(JSON.stringify(db.recipes)),stagedPhotoRefs=[],now=Date.now();let committed=false;
+ const previousRecipes=JSON.parse(JSON.stringify(db.recipes)),previousImportedFiles=JSON.parse(JSON.stringify(db.importedFiles||[])),stagedPhotoRefs=[],now=Date.now();let committed=false;
  try{
   for(let i=0;i<groups.length;i++){
    const item=groups[i];
@@ -2073,6 +2092,7 @@ async function importPdfBatchSelectedCore(){
     rec.importSourceKey=item.importSourceKey;await prepareRecipePhotos(rec,stagedPhotoRefs);db.recipes.push(rec);
    }
   }
+  for(const item of chosen){registerImportedFileRecipe(item.job,item.index,(item.job.recipes||[]).length)}
   if(!save())throw new Error("Sauvegarde impossible : les recettes PDF n’ont pas été enregistrées. Les résultats restent dans la file.");
   committed=true;
   const detectedCount=all.filter(x=>x.status==="done").reduce((n,x)=>n+(x.recipes||[]).length,0),linkedCount=groups.filter(x=>x.attachToExisting).length,createdCount=groups.length-linkedCount;
@@ -2081,7 +2101,7 @@ async function importPdfBatchSelectedCore(){
   for(const job of all.filter(a=>a.status==="done")){const indexes=byJob.get(job.id);if(!indexes?.size)continue;job.recipes=(job.recipes||[]).filter((r,i)=>!indexes.has(i)).map(r=>({...r,selected:false}));if(job.recipes.length)await pdfBatchPut(job);else await pdfBatchDelete(job.id)}
   await renderPdfBatch();await renderDocumentLibrary();render();toast(createdCount+" nouvelle(s) fiche(s) créée(s) · "+linkedCount+" fiche(s) PDF existante(s) complétée(s).");
  }catch(e){
-  if(!committed){db.recipes=previousRecipes;const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec d’import PDF.")}
+  if(!committed){db.recipes=previousRecipes;db.importedFiles=previousImportedFiles;const cleanup=await Promise.allSettled(stagedPhotoRefs.map(ref=>deletePhotoRef(ref)));if(cleanup.some(result=>result.status==="rejected"))console.error("Nettoyage incomplet des photos temporaires après échec d’import PDF.")}
   else console.error("Recettes PDF enregistrées ; nettoyage de la file incomplet",e);
   toast(committed?"Les recettes PDF ont bien été enregistrées. Le nettoyage de la file a échoué : vérifiez le carnet avant de relancer.":(e.message||"L’import PDF a échoué ; vérifiez le carnet avant de relancer."));
  }
