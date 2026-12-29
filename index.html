@@ -1169,7 +1169,17 @@ async function importBackup(file){
     for(const id of recipe.sourceDocumentIds)if(typeof id!=="string"||!documentIds.has(id))missingDocuments.add(String(id));
    }
   }
-  for(const pending of backup.pendingMuseRecipes||[])if(Array.isArray(pending.sourceDocumentIds))for(const id of pending.sourceDocumentIds)if(!documentIds.has(id))missingDocuments.add(String(id));
+  for(const pending of backup.pendingMuseRecipes||[]){
+   const checkPendingPhoto=value=>{
+    if(typeof value==="string"&&value.startsWith(PHOTO_REF)){
+     const id=value.slice(PHOTO_REF.length);
+     if(!photoIds.has(id))missingPhotos.add(id);
+    }
+   };
+   checkPendingPhoto(pending.image);
+   if(Array.isArray(pending.gallery))pending.gallery.forEach(checkPendingPhoto);
+   if(Array.isArray(pending.sourceDocumentIds))for(const id of pending.sourceDocumentIds)if(!documentIds.has(id))missingDocuments.add(String(id));
+  }
   if(missingPhotos.size||missingDocuments.size){
    const details=[];
    if(missingPhotos.size)details.push(missingPhotos.size+" photo(s) référencée(s) mais absente(s) de la sauvegarde");
