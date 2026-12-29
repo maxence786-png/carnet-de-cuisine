@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.51</title>
+<title>Carnet de Cuisine — V16.6.52</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -367,9 +367,13 @@ const CAT_GROUPS={
  "Protéines":["Agneau","Bœuf","Canard","Dinde","Fruits de mer et crustacés","Gibier","Légumineuses et tofu","Œufs","Poissons","Porc","Poulet","Veau","Viandes"]
 };
 const CATEGORY_ALIASES={"Entrées & apéritifs":"Entrées et apéritifs","Soupes":"Soupes et veloutés","Salades":"Salades et bowls"};
-function canonicalCategory(value){const v=String(value||"").trim();return CATEGORY_ALIASES[v]||v}
-
 const CATS=[...new Set(Object.values(CAT_GROUPS).flat())];
+function categoryKey(value){return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[’‘]/g,"'").replace(/\s+/g," ").trim()}
+const CATEGORY_LOOKUP=new Map(CATS.map(value=>[categoryKey(value),value]));
+const CATEGORY_ALIAS_LOOKUP=new Map(Object.entries(CATEGORY_ALIASES).map(([key,value])=>[categoryKey(key),value]));
+function canonicalCategory(value){const key=categoryKey(value);return CATEGORY_ALIAS_LOOKUP.get(key)||CATEGORY_LOOKUP.get(key)||""}
+function validCategory(value,fallbackText=""){return canonicalCategory(value)||canonicalCategory(guessCategory(String(value||"")+" "+String(fallbackText||"")))||"Autres"}
+function canonicalCategoryList(values,primary=""){const list=Array.isArray(values)?values:[];return [...new Set([canonicalCategory(primary),...list.map(canonicalCategory)].filter(Boolean))]}
 const DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],MEALS=["Midi","Soir"];
 let db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[]},active=null,planTarget=null,toastTimer=null;
 const $=id=>document.getElementById(id);
@@ -836,7 +840,7 @@ async function analyzeUrl(){
   if(recipe){
    const filled=[];
    if(setIfEmpty("title",recipe.title))filled.push("titre");
-   const mappedCategory=["Plats mijotés","Pâtes & féculents","Viandes","Poissons","Entrées & apéritifs","Soupes","Salades","Fast-food maison","Desserts","Petit-déjeuner","Cuisine du monde","Thermomix","Autres"].includes(recipe.category)?recipe.category:guessCategory((recipe.category||"")+" "+(recipe.title||""));
+   const mappedCategory=validCategory(recipe.category,recipe.title);
    if(setIfEmpty("category",mappedCategory))filled.push("catégorie");
    const yieldMatch=String(recipe.servings||"").match(/\d+/);if(yieldMatch&&setIfEmpty("servings",yieldMatch[0]))filled.push("portions");
    const time=recipe.total||[recipe.prep,recipe.cook].filter(Boolean).join(" + ");
@@ -1645,7 +1649,7 @@ function confirmNoDuplicates(candidates,label="importation"){
  return confirm(matches.length+" doublon(s) probable(s) détecté(s) avant "+label+".\n\n"+detail+extra+"\n\nAucune recette ne sera fusionnée automatiquement. Annuler pour éviter les doublons, ou OK pour importer quand même.");
 }
 function buildRecipeRecord(r,created,photo="",documentIds=[],gallery=[]){
- const category=CATS.includes(r.category)?r.category:guessCategory((r.category||"")+" "+r.title)||"Autres",categories=[...new Set([category,...(Array.isArray(r.categories)?r.categories.filter(c=>CATS.includes(c)):[])])],n=String(r.servings||"").match(/\d+/);
+ const category=validCategory(r.category,r.title),categories=canonicalCategoryList(r.categories,category),n=String(r.servings||"").match(/\d+/);
  const sourcePages=normalizeTextList(r.sourcePages).length?"Pages du document source : "+normalizeTextList(r.sourcePages).join(", "):"";
  return {id:uid(),title:String(r.title||"Recette sans titre").trim(),category,categories,servings:n?Number(n[0]):0,time:String(r.time||""),temperature:String(r.temperature||""),difficulty:["Facile","Moyen","Technique"].includes(r.difficulty)?r.difficulty:"",url:validHttpUrl((r.sourceUrls||[])[0]||""),sourceUrls:[...new Set((r.sourceUrls||[]).map(validHttpUrl).filter(Boolean))],ingredients:Array.isArray(r.ingredients)?r.ingredients.map(String):[],steps:Array.isArray(r.steps)?r.steps.map(String):[],rating:0,tags:[],notes:[r.notes||"",sourcePages,normalizeTextList(r.missing).length?"À vérifier : "+normalizeTextList(r.missing).join(", "):""].filter(Boolean).join("\n"),image:photo||"",gallery:Array.isArray(gallery)?gallery.filter(Boolean):[],sourceDocumentIds:documentIds.filter(Boolean),favorite:false,created};
 }
@@ -2177,9 +2181,9 @@ function applyRecipeResult(r){
  apply("time",r.time,"temps");
  apply("temperature",r.temperature,"température");
  apply("difficulty",r.difficulty,"difficulté");
- const category=CATS.includes(r.category)?r.category:guessCategory((r.category||"")+" "+(r.title||""))||"Autres";
+ const category=validCategory(r.category,r.title);
  if(!$("category").value){$("category").value=category;filled.push("catégorie principale")}
- const proposed=Array.isArray(r.categories)?r.categories.filter(c=>CATS.includes(c)):[];
+ const proposed=canonicalCategoryList(r.categories,category);
  const currentSecondary=Array.from($("categories").selectedOptions).map(o=>o.value);
  if(!currentSecondary.length&&proposed.length){const chosen=[...new Set([category,...proposed])];Array.from($("categories").options).forEach(o=>o.selected=chosen.includes(o.value)&&o.value!==category);filled.push("catégories secondaires")}
  if(Array.isArray(r.ingredients)&&r.ingredients.length&&setIfEmpty("ingredients",r.ingredients.join("\n")))filled.push("ingrédients");
@@ -2422,7 +2426,7 @@ function parseMusePayload(raw){
   if(!ingredients.length)warnings.push("Ingrédients manquants");
   if(!steps.length)warnings.push("Étapes manquantes");
   if(rawUrl&&!validHttpUrl(rawUrl))warnings.push("URL source invalide");
-  return {id:uid(),title:String(x.title||x.name||"").trim(),category:CATS.includes(x.category)?x.category:"Autres",categories:Array.isArray(x.categories)?x.categories.filter(c=>CATS.includes(c)):[],servings:Math.max(0,Number(x.servings)||0),time:String(x.time||x.totalTime||"").trim(),temperature:String(x.temperature||"").trim(),difficulty:String(x.difficulty||"").trim(),url:source,sourceUrls:source?[source]:[],ingredients,steps,notes:[String(x.notes||"").trim(),x.uncertainties?("Points à vérifier : "+String(x.uncertainties)):"",warnings.length?("Contrôle import : "+warnings.join(", ")):""].filter(Boolean).join("\n"),tags:arr(x.tags),receivedAt:Date.now(),sourceLabel:"Muse",validationWarnings:warnings};
+  return {id:uid(),title:String(x.title||x.name||"").trim(),category:validCategory(x.category,x.title||x.name),categories:canonicalCategoryList(x.categories,x.category),servings:Math.max(0,Number(x.servings)||0),time:String(x.time||x.totalTime||"").trim(),temperature:String(x.temperature||"").trim(),difficulty:String(x.difficulty||"").trim(),url:source,sourceUrls:source?[source]:[],ingredients,steps,notes:[String(x.notes||"").trim(),x.uncertainties?("Points à vérifier : "+String(x.uncertainties)):"",warnings.length?("Contrôle import : "+warnings.join(", ")):""].filter(Boolean).join("\n"),tags:arr(x.tags),receivedAt:Date.now(),sourceLabel:"Muse",validationWarnings:warnings};
  }).filter(x=>x.title);
 }
 function renderMusePending(){
@@ -2506,7 +2510,7 @@ function attachMusePending(id){
 async function approveMuseRecipe(id){
  const pending=(db.pendingMuseRecipes||[]).find(x=>x.id===id);if(!pending)return;
  if(!pending.title||!pending.ingredients||!pending.ingredients.length||!pending.steps||!pending.steps.length){toast("Fiche incomplète : vérifie au minimum le titre, les ingrédients et les étapes avant de l’ajouter.");return}
- const recipe={id:uid(),title:pending.title,category:CATS.includes(pending.category)?pending.category:"Autres",categories:[...new Set([pending.category,...(pending.categories||[])].filter(c=>CATS.includes(c)))],servings:pending.servings||0,time:pending.time||"",temperature:pending.temperature||"",difficulty:pending.difficulty||"",url:validHttpUrl(pending.url),sourceUrls:(pending.sourceUrls||[]).map(validHttpUrl).filter(Boolean),ingredients:pending.ingredients||[],steps:pending.steps||[],rating:0,tags:pending.tags||[],notes:pending.notes||"Importée depuis Muse — à vérifier selon la vidéo originale.",image:"",gallery:[],sourceDocumentIds:Array.isArray(pending.sourceDocumentIds)?pending.sourceDocumentIds.slice():[],favorite:false,cookedDates:[],created:Date.now()};
+ const recipe={id:uid(),title:pending.title,category:validCategory(pending.category,pending.title),categories:canonicalCategoryList(pending.categories,pending.category),servings:pending.servings||0,time:pending.time||"",temperature:pending.temperature||"",difficulty:pending.difficulty||"",url:validHttpUrl(pending.url),sourceUrls:(pending.sourceUrls||[]).map(validHttpUrl).filter(Boolean),ingredients:pending.ingredients||[],steps:pending.steps||[],rating:0,tags:pending.tags||[],notes:pending.notes||"Importée depuis Muse — à vérifier selon la vidéo originale.",image:"",gallery:[],sourceDocumentIds:Array.isArray(pending.sourceDocumentIds)?pending.sourceDocumentIds.slice():[],favorite:false,cookedDates:[],created:Date.now()};
  if(!confirm("Ajouter « "+recipe.title+" » à Mes recettes ? Tu confirmes avoir relu les ingrédients et les étapes ?"))return;
  if(!confirmNoDuplicates([recipe],"l’ajout de cette recette depuis Muse"))return;
  const previousRecipes=db.recipes.slice(),previousPending=db.pendingMuseRecipes.slice();
@@ -2665,7 +2669,7 @@ function installGlobalDictation(root=document){
  root.querySelectorAll('input,textarea').forEach(attachDictation);
 }
 
-async function setup(){await load();for(const r of db.recipes){r.category=canonicalCategory(r.category);if(Array.isArray(r.categories))r.categories=[...new Set(r.categories.map(canonicalCategory))]}fillCategories();render();renderMusePending();
+async function setup(){await load();for(const r of db.recipes){r.category=validCategory(r.category,r.title);r.categories=canonicalCategoryList(r.categories,r.category).filter(c=>c!==r.category)}for(const r of (db.pendingMuseRecipes||[])){r.category=validCategory(r.category,r.title);r.categories=canonicalCategoryList(r.categories,r.category).filter(c=>c!==r.category)}fillCategories();render();renderMusePending();
  $("smartLibraryScan").onclick=smartLibraryScan;$("runQualityAudit").onclick=runQualityAudit;$("runLocalQualityAudit").onclick=runLocalQualityAudit;$("globalCookSend").onclick=askGlobalCookAssistant;$("globalCookClear").onclick=()=>{$("globalCookResult").textContent="";$("globalCookResult").classList.add("hidden");$("globalCookStatus").textContent="Réponse effacée."};
 $("generateMissingDishImages").onclick=generateMissingDishImages;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>show(b.dataset.goto));
