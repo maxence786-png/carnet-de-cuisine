@@ -1,23 +1,45 @@
-CARNET DE CUISINE — V16.5.0
+CARNET DE CUISINE — V16.6.56
 
-Version de stabilisation et de fiabilisation.
+Application web progressive (PWA) de gestion personnelle des recettes, menus et listes de courses.
 
-CORRECTIONS V16.5.0
-- Ajout du champ de recherche réellement relié à la liste de courses.
-- Correction du démarrage : le champ de recherche de courses manquant empêchait la fin du branchement des événements.
-- Sauvegarde complète : recettes, listes de courses, menus, boîte Muse, historique Muse, photos IndexedDB et PDF originaux.
-- Restauration compatible avec les anciennes sauvegardes ; les champs absents sont initialisés sans effacer les médias locaux déjà présents.
-- Photos et PDF restaurés avec leurs identifiants d'origine afin de conserver les liens des fiches.
-- Vidage atomique de la file PDF et invalidation des réponses d'analyse arrivant après un vidage.
-- Cache PWA renouvelé.
+FONCTIONNEMENT
+- Les données du carnet sont stockées localement dans le navigateur.
+- La bibliothèque de photos et les PDF sources sont conservés dans le stockage local du navigateur.
+- Chaque appareil possède sa propre bibliothèque : il n’y a pas de synchronisation automatique entre appareils.
+- L’application peut être installée depuis le navigateur comme une PWA.
+- Certaines fonctions (notamment les analyses Gemini et les imports depuis des sites externes) nécessitent Internet.
 
-IMPORTANT — SAUVEGARDE
-- Effectuer une sauvegarde complète avant toute opération importante.
-- Les sauvegardes peuvent être volumineuses si la bibliothèque contient beaucoup de photos ou de PDF.
-- Conserver une copie du fichier JSON sur un autre support.
-- Les anciennes sauvegardes peuvent ne pas contenir les photos.
+FIABILITÉ DES IMPORTATIONS
+- Les imports photo et PDF disposent de files de traitement enregistrées localement.
+- Les traitements interrompus peuvent être repris après réouverture lorsque leur état le permet.
+- Les fichiers déjà importés sont suivis par empreinte et index de recette afin de limiter les réimportations.
+- Les associations entre recettes et PDF sources sont conservées.
+- Les rapprochements avec une recette existante demandent une validation : aucune fusion automatique n'est effectuée.
+- Les bilans d'importation conservent les volumes détectés, sélectionnés, créés, liés, ignorés, en erreur et en attente.
+- Les suggestions de correction de catégorie doivent être confirmées ; une catégorie spécifique reconnue n'est pas remplacée automatiquement par une catégorie plus générale.
 
-LIMITES
-- Les analyses Gemini, la lecture de sites externes et certaines importations nécessitent Internet.
-- Les données sont stockées localement dans le navigateur ; sans synchronisation serveur, chaque appareil possède sa propre bibliothèque.
-- Android peut suspendre les analyses en arrière-plan ; les files enregistrées localement peuvent être reprises après réouverture.
+SAUVEGARDE ET RESTAURATION
+- La sauvegarde complète inclut les recettes, listes de courses, menus, données d'importation, photos et PDF sources.
+- Avant l'export, l'application vérifie que les photos et PDF référencés par les recettes sont présents dans le stockage.
+- La création du fichier JSON est fragmentée pour limiter les copies mémoire inutiles sur mobile.
+- La restauration vérifie la structure, les identifiants, les associations de médias et les données photo/PDF avant de remplacer le carnet.
+- Les médias restaurés sont relus depuis le stockage avant validation finale.
+- En cas d'échec avant validation, l'ancien carnet reste conservé et les médias temporaires sont nettoyés lorsque possible.
+- Conserver une copie du fichier JSON sur un autre support, en particulier avant une opération importante.
+
+CATÉGORIES
+- Les catégories sont normalisées vers des libellés canoniques.
+- Les anciennes variantes connues sont converties vers leur libellé de référence.
+- Les suggestions d'audit restent prudentes et ne modifient pas automatiquement les catégories spécifiques reconnues.
+- Les tags descriptifs (par exemple « Sans gluten ») ne constituent pas une certification nutritionnelle ou médicale.
+
+LIMITES ET PRÉCAUTIONS
+- Les données restent locales : effacer les données du navigateur ou perdre l'appareil peut faire perdre le carnet si aucune sauvegarde externe n'existe.
+- Android peut suspendre une analyse en arrière-plan ; rouvrir l'application pour vérifier et reprendre une file interrompue.
+- Les sauvegardes contenant de nombreuses photos et de nombreux PDF peuvent être volumineuses et demander de la mémoire ainsi que de l'espace de stockage.
+- Les contrôles statiques du code ne remplacent pas un essai réel sur le téléphone avec une sauvegarde représentative.
+- Après une mise à jour, si l'ancienne interface reste affichée, fermer puis rouvrir l'application ; le cache PWA peut mettre un court délai à se renouveler.
+
+VERSION DOCUMENTAIRE
+- Cette documentation correspond au code de l'application V16.6.56.
+- Vérifier le numéro affiché dans l'application et l'état du déploiement GitHub avant de conclure qu'une mise à jour est disponible sur tous les appareils.
