@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.41</title>
+<title>Carnet de Cuisine — V16.6.42</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.41</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.42</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.6.41</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.6.42</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -1066,7 +1066,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.41",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.42",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -1079,7 +1079,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-41.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-42.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -1695,11 +1695,11 @@ async function readZipEntries(file,onProgress){
  if(centralSize>64*1024*1024)throw new Error("Répertoire ZIP trop volumineux (plus de 64 Mo). Cette archive risquerait de saturer la mémoire du téléphone.");
  if(count>Math.floor(centralSize/46))throw new Error("Nombre d’entrées ZIP incohérent avec la taille du répertoire central.");
  const central=new DataView(await file.slice(centralOffset,centralOffset+centralSize).arrayBuffer());let pos=0,images=0,pdfs=0,ignored=0,expandedBytes=0;
- let photoBuffer=[],pdfBuffer=[],photoWorkerStarted=false,pdfWorkerStarted=false;
+ let photoBuffer=[],pdfBuffer=[],photoWorkerStarted=false,pdfWorkerStarted=false,queuedPhotos=0,queuedPdfs=0,duplicatePhotos=0,duplicatePdfs=0,failedFiles=[];
  const flush=async()=>{
   if(batchZipCancelRequested){photoBuffer=[];pdfBuffer=[];return}
-  if(photoBuffer.length){const files=photoBuffer;photoBuffer=[];await addBatchFiles(files,true);if(!photoWorkerStarted){photoWorkerStarted=true;if(!batchRunning)runBatch()}}
-  if(pdfBuffer.length){const files=pdfBuffer;pdfBuffer=[];await addPdfBatchFiles(files,true);if(!pdfWorkerStarted){pdfWorkerStarted=true;if(!pdfBatchRunning)runPdfBatch()}}
+  if(photoBuffer.length){const files=photoBuffer;photoBuffer=[];const result=await addBatchFiles(files,true);queuedPhotos+=result.added;duplicatePhotos+=result.skipped;failedFiles.push(...result.failed);if(!photoWorkerStarted&&result.added){photoWorkerStarted=true;if(!batchRunning)runBatch()}}
+  if(pdfBuffer.length){const files=pdfBuffer;pdfBuffer=[];const result=await addPdfBatchFiles(files,true);queuedPdfs+=result.added;duplicatePdfs+=result.skipped;failedFiles.push(...result.failed);if(!pdfWorkerStarted&&result.added){pdfWorkerStarted=true;if(!pdfBatchRunning)runPdfBatch()}}
  };
  for(let n=0;n<count;n++){
   if(batchZipCancelRequested)break;
@@ -1736,21 +1736,22 @@ async function readZipEntries(file,onProgress){
   onProgress({done:n+1,total:count,images,pdfs,ignored,name});
  }
  await flush();
- return {images,pdfs,ignored};
+ return {images,pdfs,ignored,queuedPhotos,queuedPdfs,duplicatePhotos,duplicatePdfs,failedFiles};
 }
 async function addBatchZipFiles(files){
  if(batchZipImportActive){toast("Une décompression ZIP est déjà en cours. Attendez sa fin avant d’en lancer une autre.");return}
  batchZipCancelRequested=false;batchZipImportActive=true;
- const status=$("batchZipStatus");let images=0,pdfs=0,ignored=0,errors=[];
+ const status=$("batchZipStatus");let images=0,pdfs=0,ignored=0,queuedPhotos=0,queuedPdfs=0,duplicatePhotos=0,duplicatePdfs=0,failedFiles=[],errors=[];
  try{
   for(const zip of files){if(batchZipCancelRequested)break;if(!zip.name.toLowerCase().endsWith(".zip"))continue;if(status)status.textContent="Décompression de "+zip.name+"…";
-   try{const r=await readZipEntries(zip,p=>{if(status)status.textContent=zip.name+" · "+p.done+"/"+p.total+" éléments · "+p.images+" photos · "+p.pdfs+" PDF";});images+=r.images;pdfs+=r.pdfs;ignored+=r.ignored}catch(e){errors.push(zip.name+" : "+(e.message||"erreur"))}}
-  const summary=images+" photo(s) et "+pdfs+" PDF ajouté(s), "+ignored+" fichier(s) ignoré(s).";
-  if(status)status.textContent=(batchZipCancelRequested?"Décompression interrompue. Fichiers déjà ajoutés conservés. ":summary)+(errors.length?" "+errors.length+" archive(s) en erreur : "+errors.join(" · "):"");
-  toast(batchZipCancelRequested?"Décompression interrompue. Les fichiers déjà ajoutés restent dans les files.":errors.length?summary+" "+errors.length+" archive(s) en erreur : "+errors.join(" · ").slice(0,280):"ZIP traité(s) : "+summary);
+   try{const r=await readZipEntries(zip,p=>{if(status)status.textContent=zip.name+" · "+p.done+"/"+p.total+" éléments · "+p.images+" photos · "+p.pdfs+" PDF";});images+=r.images;pdfs+=r.pdfs;ignored+=r.ignored;queuedPhotos+=r.queuedPhotos;queuedPdfs+=r.queuedPdfs;duplicatePhotos+=r.duplicatePhotos;duplicatePdfs+=r.duplicatePdfs;failedFiles.push(...r.failedFiles.map(x=>({name:zip.name+" / "+x.name,error:x.error})))}catch(e){errors.push(zip.name+" : "+(e.message||"erreur"))}}
+  const extracted=images+pdfs,queued=queuedPhotos+queuedPdfs,duplicates=duplicatePhotos+duplicatePdfs;const summary=extracted+" fichier(s) média extrait(s) · "+queued+" réellement ajouté(s) aux files ("+queuedPhotos+" photos, "+queuedPdfs+" PDF) · "+duplicates+" doublon(s) de file ignoré(s) · "+ignored+" fichier(s) non pris en charge ou hors limites · "+failedFiles.length+" échec(s) d’ajout.";
+  const details=[...errors,...failedFiles.slice(0,8).map(x=>x.name+" : "+x.error)];
+  if(status)status.textContent=(batchZipCancelRequested?"Décompression interrompue. Fichiers déjà ajoutés conservés. ":"Traitement ZIP terminé. "+summary)+(details.length?" Détails : "+details.slice(0,8).join(" · "):"");
+  toast(batchZipCancelRequested?"Décompression interrompue. Les fichiers déjà ajoutés restent dans les files.":(errors.length||failedFiles.length)?summary+" "+details.slice(0,3).join(" · ").slice(0,280):"ZIP traité(s) : "+summary);
  }finally{batchZipImportActive=false}
 }
-async function addBatchFiles(files,silent=false){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!f.type.startsWith("image/")){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const blob=await compressBatchPhoto(f);if(batchZipCancelRequested&&f.zipPath)break;await batchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push(f.name+": "+(error?.message||"échec de préparation"));console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";if(!silent)toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed)}
+async function addBatchFiles(files,silent=false){let existing=await batchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`)),added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!f.type.startsWith("image/")){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}try{const blob=await compressBatchPhoto(f);if(batchZipCancelRequested&&f.zipPath)break;await batchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob,status:"pending",recipe:null,error:"",selected:false,created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec de préparation"});console.warn("Photo ignorée pendant l’ajout à la file",f.name,error)}}await renderBatch();const summary=added+" photo(s) réellement ajoutée(s) à la file"+(skipped?" · "+skipped+" ignorée(s)":"")+(failed.length?" · "+failed.length+" échec(s)":"")+".";if(!silent)toast(summary);if(failed.length)console.warn("Échecs d’ajout de photos",failed);return {added,skipped,failed}}
 async function renderBatch(){
  batchPreviewUrls.forEach(u=>URL.revokeObjectURL(u));batchPreviewUrls=[];
  const all=await batchAll(),done=all.filter(x=>x.status==="done"),errors=all.filter(x=>x.status==="error"),pending=all.filter(x=>x.status==="pending"||x.status==="processing");
@@ -1948,7 +1949,7 @@ async function clearBatchQueue(){
  }
 }
 
-async function addPdfBatchFiles(files,silent=false){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`));let added=0;for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf")))continue;if(f.size>15*1024*1024){toast(`${f.name} ignoré : limite de 15 Mo par PDF.`);continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig))continue;if(batchZipCancelRequested&&f.zipPath)break;await pdfBatchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add(sig);added++}await renderPdfBatch();if(!silent)toast(`${added} PDF ajouté(s) à la file.`)}
+async function addPdfBatchFiles(files,silent=false){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>`${x.name}|${x.size}|${x.lastModified}`));let added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`;if(seen.has(sig)){skipped++;continue}if(f.size>15*1024*1024){failed.push({name:displayName,error:"PDF supérieur à la limite de 15 Mo"});continue}if(batchZipCancelRequested&&f.zipPath)break;try{await pdfBatchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add(sig);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec d’enregistrement"});console.warn("PDF non ajouté à la file",displayName,error)}}await renderPdfBatch();if(!silent)toast(`${added} PDF réellement ajouté(s) à la file${skipped?" · "+skipped+" ignoré(s)":""}${failed.length?" · "+failed.length+" échec(s)":""}.`);return {added,skipped,failed}}
 async function renderPdfBatch(){
  const all=await pdfBatchAll(),done=all.filter(x=>x.status==="done"),pending=all.filter(x=>x.status==="pending"||x.status==="processing"),errors=all.filter(x=>x.status==="error");
  const detected=done.reduce((n,x)=>n+(x.recipes||[]).length,0),selected=done.reduce((n,x)=>n+(x.recipes||[]).filter(r=>r.selected===true).length,0);
