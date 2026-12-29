@@ -1551,7 +1551,6 @@ async function addBatchZipFiles(files){
   for(const zip of files){if(!zip.name.toLowerCase().endsWith(".zip"))continue;if(status)status.textContent="Décompression de "+zip.name+"…";
    try{const r=await readZipEntries(zip,p=>{if(status)status.textContent=zip.name+" · "+p.done+"/"+p.total+" éléments · "+p.images+" photos · "+p.pdfs+" PDF";});images+=r.images;pdfs+=r.pdfs;ignored+=r.ignored}catch(e){errors.push(zip.name+" : "+(e.message||"erreur"))}}
   if(status)status.textContent=images+" photo(s), "+pdfs+" PDF ajouté(s), "+ignored+" fichier(s) ignoré(s).";
-  if(images)runBatch();if(pdfs)runPdfBatch();
   toast(errors.length?errors.join(" · ").slice(0,350):"ZIP traité(s) : "+images+" photo(s) et "+pdfs+" PDF ajoutés.");
  }finally{batchZipImportActive=false}
 }
