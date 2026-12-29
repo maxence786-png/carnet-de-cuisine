@@ -979,6 +979,7 @@ async function checkStorageInfo(){
  const status=$("storageInfoStatus");
  if(!status)return;
  status.classList.remove("hidden","error");
+ status.style.whiteSpace="pre-line";
  status.textContent="Vérification du stockage et des médias locaux…";
  try{
   const format=bytes=>{
