@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.29</title>
+<title>Carnet de Cuisine — V16.6.30</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -341,6 +341,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <p class="backuptext">Les recettes sont conservées dans le navigateur de cet appareil. La clé Gemini reste dans les paramètres locaux et n’est pas exportée. Exportez régulièrement une sauvegarde pour les conserver ou les transférer vers le téléphone de votre conjoint(e).</p>
  <button class="btn primary block" id="exportBtn">↧ Télécharger ma sauvegarde complète</button>
  <button class="btn line block" id="storageInfoBtn" type="button">Vérifier l’espace de stockage</button>
+ <button class="btn line block" id="storagePersistBtn" type="button">Demander la conservation renforcée des données</button>
  <div class="ocr-status hidden" id="storageInfoStatus" role="status" aria-live="polite"></div>
  <label class="filelabel">Restaurer une sauvegarde JSON<input type="file" id="importFile" accept=".json,application/json"></label>
  <p class="backuptext">Le transfert par sauvegarde copie les recettes, photos, menus, listes de courses et PDF conservés. Les deux appareils ne se synchronisent pas automatiquement : chaque nouvel échange nécessite un nouvel export/import.</p>
@@ -1006,6 +1007,26 @@ async function checkStorageInfo(){
   status.textContent="Impossible de mesurer le stockage pour le moment. Télécharge une sauvegarde complète avant toute opération de nettoyage.";
  }
 }
+async function requestPersistentStorage(){
+ const status=$("storageInfoStatus");
+ if(!status)return;
+ status.classList.remove("hidden","error");
+ status.textContent="Demande de conservation renforcée en cours…";
+ try{
+  if(!navigator.storage||typeof navigator.storage.persist!=="function"){
+   status.textContent="Cette fonction n’est pas proposée par le navigateur. Pour protéger tes recettes, télécharge régulièrement une sauvegarde complète.";
+   return;
+  }
+  const granted=await navigator.storage.persist();
+  status.textContent=granted
+   ?"Le navigateur a accordé la conservation persistante. Cela réduit le risque de suppression automatique des données locales, mais ne remplace pas une sauvegarde téléchargée."
+   :"Le navigateur n’a pas accordé la conservation persistante. Tes données restent utilisables, mais leur conservation dépend toujours des règles de stockage du navigateur. Télécharge régulièrement une sauvegarde complète.";
+ }catch(error){
+  console.warn("Demande de conservation persistante impossible",error);
+  status.classList.add("error");
+  status.textContent="La demande n’a pas abouti. Télécharge une sauvegarde complète pour conserver tes recettes, photos et PDF.";
+ }
+}
 async function exportBackup(){
  try{
   const [docs,photos]=await Promise.all([getAllSourcePdfs(),getAllStoredPhotos()]);
@@ -1015,7 +1036,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.29",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.30",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -1028,7 +1049,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-29.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-30.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -2584,7 +2605,7 @@ $("openRecipeShopping").onclick=()=>{$("recipeShoppingSearch").value="";renderRe
 $("recipeShoppingSearch").oninput=renderRecipeShoppingChoices;
 $("confirmRecipeShopping").onclick=()=>{const ids=[...$("recipeShoppingChoices").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);if(!ids.length){toast("Sélectionnez au moins une recette.");return}const snapshot=snapshotShoppingState(),items=shoppingItems();let added=0,merged=0;ids.forEach(id=>{const r=db.recipes.find(x=>x.id===id);if(!r)return;(r.ingredients||[]).forEach(raw=>{const p=parseShoppingEntry(raw);if(!p.name)return;const found=items.find(x=>normalizeShoppingName(x.name)===normalizeShoppingName(p.name));if(found){if(p.quantity){found.quantity=mergeQuantity(found.quantity,p.quantity);merged++}found.from=found.from?found.from+", "+r.title:r.title}else{items.push({id:uid(),name:p.name,quantity:p.quantity,category:shoppingCategory(p.name),checked:false,from:r.title});added++}})});db.shopping=items;if(!save()){restoreShoppingState(snapshot);render();return}render();close("recipeShoppingModal");show("shopping");toast(added+" article(s) ajouté(s), "+merged+" quantité(s) regroupée(s).")};
 $("savePlan").onclick=()=>{let id=$("planRecipe").value;if(!id){toast("Choisissez une recette.");return}const previous={...db.plan};db.plan[planTarget]=id;if(!save()){db.plan=previous;render();return}close("planModal");render();toast("Repas ajouté au menu.")};
-/* Les actions Gemini sont gérées une seule fois par le gestionnaire global. */$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("storageInfoBtn").onclick=checkStorageInfo;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
+/* Les actions Gemini sont gérées une seule fois par le gestionnaire global. */$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("storageInfoBtn").onclick=checkStorageInfo;$("storagePersistBtn").onclick=requestPersistentStorage;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
 }
 document.addEventListener("click",async e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
