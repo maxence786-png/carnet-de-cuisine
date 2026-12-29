@@ -1159,6 +1159,17 @@ async function importBackup(file){
    });
    stagedDocs.push(id);
   }
+  // Relit chaque média restauré depuis IndexedDB avant de remplacer le carnet.
+  // Une écriture annoncée comme terminée ne suffit pas : on vérifie aussi que
+  // les données sont effectivement retrouvables et non vides.
+  for(const id of stagedPhotos){
+   const blob=await getPhotoBlob(id);
+   if(!(blob instanceof Blob)||blob.size===0)throw new Error("Vérification après restauration : une photo n’a pas pu être relue. L’ancien carnet est conservé.");
+  }
+  for(const id of stagedDocs){
+   const doc=await getSourcePdf(id);
+   if(!doc||!(doc.blob instanceof Blob)||doc.blob.size===0)throw new Error("Vérification après restauration : un PDF n’a pas pu être relu. L’ancien carnet est conservé.");
+  }
   for(const recipe of nextDb.recipes){
    const storeLegacyPhoto=async value=>{
     if(typeof value!=="string"||!value.startsWith("data:image/"))return value;
