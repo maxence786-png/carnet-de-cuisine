@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.20</title>
+<title>Carnet de Cuisine — V16.6.21</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.20</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.21</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -208,7 +208,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.6.20</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.6.21</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -390,6 +390,15 @@ function normalizeExtractedRecipe(raw){
  if(missing.length)warnings.push("Informations manquantes : "+missing.join(", "));
  return {...r,title,ingredients,steps,missing,sourcePages:normalizeTextList(r.sourcePages),qualityWarnings:[...new Set(warnings)]};
 }
+function saveImportReport(kind,metrics){
+ const report={id:uid(),kind,createdAt:Date.now(),...metrics};
+ db.importHistory=Array.isArray(db.importHistory)?db.importHistory:[];
+ db.importHistory.unshift(report);db.importHistory=db.importHistory.slice(0,30);
+ const saved=save();
+ const lines=["Bilan de l’importation — "+(kind==="photo"?"Photos":"PDF"),"Fichiers analysés : "+(report.filesAnalyzed||0),"Recettes détectées : "+(report.detected||0),"Recettes sélectionnées : "+(report.selected||0),"Nouvelles fiches créées : "+(report.created||0),"Fiches existantes complétées : "+(report.linked||0),"Doublons probables signalés : "+(report.duplicates||0),"Recettes non sélectionnées ou déjà importées : "+(report.skipped||0),"Fichiers en erreur : "+(report.errors||0),"Fichiers encore en attente : "+(report.pending||0),saved?"Bilan conservé dans l’historique local.":"Attention : le bilan n’a pas pu être sauvegardé."];
+ alert(lines.join("\n"));
+ return report;
+}
 function normalizeExtractedRecipes(value){return (Array.isArray(value)?value:[]).map(normalizeExtractedRecipe).filter(r=>r.title)}
 function hasImportSourceKey(key){return (db.recipes||[]).some(recipe=>recipe.importSourceKey===key||(Array.isArray(recipe.importSourceKeys)&&recipe.importSourceKeys.includes(key)))}
 function recipeImportQualityIssues(recipe){
@@ -480,7 +489,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const lines=s=>s.split(/\r?\n/).map(x=>x.trim().replace(/^[-•*]\s*/,"").replace(/^\d+[\).]\s*/,"")).filter(Boolean);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(serializedDatabase()));$("status").textContent="Enregistré sur cet appareil";return true}catch(e){console.error("Échec de sauvegarde du carnet",e);const quota=e?.name==="QuotaExceededError"||e?.code===22||e?.code===1014;toast(quota?"Stockage du navigateur presque plein ou saturé. Exportez une sauvegarde avant de supprimer des données, puis libérez de l’espace. Les dernières modifications ne sont pas enregistrées.":"Sauvegarde impossible : vérifiez l’espace disponible et les autorisations du navigateur. Les dernières modifications ne sont pas confirmées comme sauvegardées.");return false}}
-async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]};ensureShoppingLists();let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan&&typeof x.plan==="object"?x.plan:{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]};ensureShoppingLists()}catch(_){db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[]}}toast("Le chargement de certains médias a échoué. Les données enregistrées sont conservées : ne videz pas le stockage du navigateur et exportez une sauvegarde dès que possible.")}}
+async function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan||{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[],importHistory:Array.isArray(x.importHistory)?x.importHistory:[]};ensureShoppingLists();let migrated=false;for(const r of db.recipes){const restore=async value=>{if(typeof value!=="string"||!value.startsWith("data:image/"))return value;const id=await storePhotoDataUrl(value);migrated=true;return PHOTO_REF+id};r.image=await restore(r.image);if(Array.isArray(r.gallery)){const next=[];for(const value of r.gallery)next.push(await restore(value));r.gallery=next}}if(migrated&&!save())toast("Les photos ont été copiées, mais la migration des données n’a pas pu être finalisée. Exportez une sauvegarde.")}catch(e){console.error("Chargement du carnet",e);try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");db={recipes:Array.isArray(x.recipes)?x.recipes:[],shopping:Array.isArray(x.shopping)?x.shopping:[],shoppingLists:Array.isArray(x.shoppingLists)?x.shoppingLists:[],activeShoppingListId:x.activeShoppingListId||"",plan:x.plan&&typeof x.plan==="object"?x.plan:{},pendingMuseRecipes:Array.isArray(x.pendingMuseRecipes)?x.pendingMuseRecipes:[],museImportHistory:Array.isArray(x.museImportHistory)?x.museImportHistory:[]};ensureShoppingLists()}catch(_){db={recipes:[],shopping:[],shoppingLists:[],activeShoppingListId:"",plan:{},pendingMuseRecipes:[],museImportHistory:[]}}toast("Le chargement de certains médias a échoué. Les données enregistrées sont conservées : ne videz pas le stockage du navigateur et exportez une sauvegarde dès que possible.")}}
 function toast(s){let t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
 function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(view+"View").classList.remove("hidden");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));render();if(view==="documents")renderDocumentLibrary();if(view==="audit")refreshDuplicateDeleteButton();if(view==="muse")renderMusePending()}
 function open(id){$(id).classList.remove("hidden");document.body.style.overflow="hidden"}
@@ -962,7 +971,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.20",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.21",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -975,7 +984,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-20.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-21.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -1472,35 +1481,31 @@ function duplicateNormalize(value){return String(value||"").toLocaleLowerCase("f
 function duplicateDice(a,b){const A=new Set(a),B=new Set(b);if(!A.size||!B.size)return 0;let n=0;for(const x of A)if(B.has(x))n++;return 2*n/(A.size+B.size)}
 function recipeDuplicateScore(a,b){const title=duplicateDice(duplicateNormalize(a.title),duplicateNormalize(b.title));const ai=Array.isArray(a.ingredients)?a.ingredients.join(" "):a.ingredients||"",bi=Array.isArray(b.ingredients)?b.ingredients.join(" "):b.ingredients||"";const ing=duplicateDice(duplicateNormalize(ai),duplicateNormalize(bi));const ast=Array.isArray(a.steps)?a.steps.join(" "):a.steps||"",bst=Array.isArray(b.steps)?b.steps.join(" "):b.steps||"";const steps=duplicateDice(duplicateNormalize(ast),duplicateNormalize(bst));return {score:title*.58+ing*.32+steps*.10,title,ingredients:ing,steps}}
 function findRecipeDuplicate(candidate,excludeId=null){let best=null;for(const existing of db.recipes){if(existing.id===excludeId)continue;const s=recipeDuplicateScore(candidate,existing);const strongTitle=s.title>=.88&&(s.ingredients>=.28||!Array.isArray(candidate.ingredients)||!candidate.ingredients.length);const combined=s.score>=.73&&s.title>=.58;if(strongTitle||combined){if(!best||s.score>best.score)best={recipe:existing,...s}}}return best}
+let lastImportDuplicateMatches=[];
 function confirmNoDuplicates(candidates,label="importation"){
- const matches=[];
- if(candidates.length>30){
-  // Index inversé des mots du titre : comparaison ciblée, même pour les gros imports.
-  const index=new Map(),add=(recipe,ref)=>{const tokens=new Set(duplicateNormalize(recipe.title));for(const token of tokens){if(!index.has(token))index.set(token,[]);index.get(token).push({recipe,ref})}};
-  db.recipes.forEach((recipe,i)=>add(recipe,{kind:"existing",index:i}));
-  for(let i=0;i<candidates.length;i++){
-   const candidate=candidates[i],tokens=new Set(duplicateNormalize(candidate.title)),pool=new Map();
-   for(const token of tokens)for(const item of index.get(token)||[])pool.set(item.ref.kind+":"+item.ref.index,item);
-   let best=null;
-   for(const item of pool.values()){
-    const s=recipeDuplicateScore(candidate,item.recipe);
-    const strongTitle=s.title>=.88&&(s.ingredients>=.28||!Array.isArray(candidate.ingredients)||!candidate.ingredients.length);
-    const combined=s.score>=.73&&s.title>=.58;
-    if((strongTitle||combined)&&(!best||s.score>best.score))best={recipe:item.recipe,...s};
-   }
-   if(best)matches.push({candidate,match:best});
-   add(candidate,{kind:"candidate",index:i});
+ lastImportDuplicateMatches=[];
+ const matches=[],index=new Map();
+ const tokensFor=recipe=>[...new Set([...duplicateNormalize(recipe.title),...duplicateNormalize(Array.isArray(recipe.ingredients)?recipe.ingredients.join(" "):recipe.ingredients||"")])].filter(t=>t.length>=3&&!["huile","sel","eau","sucre","farine","poivre","beurre","oeufs","oeuf"].includes(t));
+ const add=(recipe,ref)=>{for(const token of tokensFor(recipe)){if(!index.has(token))index.set(token,[]);index.get(token).push({recipe,ref})}};
+ (db.recipes||[]).forEach((recipe,i)=>add(recipe,{kind:"existing",index:i}));
+ for(let i=0;i<candidates.length;i++){
+  const candidate=candidates[i],pool=new Map();
+  for(const token of tokensFor(candidate))for(const item of index.get(token)||[])pool.set(item.ref.kind+":"+item.ref.index,item);
+  let best=null;
+  for(const item of pool.values()){
+   const score=recipeDuplicateScore(candidate,item.recipe);
+   const strongTitle=score.title>=.82&&(score.ingredients>=.28||!Array.isArray(candidate.ingredients)||!candidate.ingredients.length);
+   const combined=score.score>=.73&&score.title>=.48&&score.ingredients>=.38;
+   const strongIngredients=score.ingredients>=.78&&score.title>=.32&&score.steps>=.18;
+   if((strongTitle||combined||strongIngredients)&&(!best||score.score>best.score))best={recipe:item.recipe,...score};
   }
- }else{
-  for(let i=0;i<candidates.length;i++){
-   const candidate=candidates[i],match=findRecipeDuplicate(candidate)||candidates.slice(0,i).map(other=>({recipe:other,...recipeDuplicateScore(candidate,other)})).find(m=>m.title>=.88&&(m.ingredients>=.28||!Array.isArray(candidate.ingredients)||!candidate.ingredients.length)||m.score>=.73&&m.title>=.58);
-   if(match)matches.push({candidate,match});
-  }
+  if(best){matches.push({candidate,match:best});lastImportDuplicateMatches.push({candidateTitle:candidate.title,existingTitle:best.recipe.title,score:Math.round(best.score*100)})}
+  add(candidate,{kind:"candidate",index:i});
  }
  if(!matches.length)return true;
- const detail=matches.slice(0,7).map(x=>`• « ${x.candidate.title} » ressemble à « ${x.match.recipe.title} »`).join("\n");
- const extra=matches.length>7?`\n… et ${matches.length-7} autre(s).`:"";
- return confirm(`${matches.length} doublon(s) probable(s) détecté(s) avant ${label}.\n\n${detail}${extra}\n\nAucune recette ne sera fusionnée automatiquement. Annuler pour éviter les doublons, ou OK pour importer quand même.`);
+ const detail=matches.slice(0,8).map(x=>"• « "+x.candidate.title+" » ressemble à « "+x.match.recipe.title+" » (titre "+Math.round(x.match.title*100)+" %, ingrédients "+Math.round(x.match.ingredients*100)+" %)").join("\n");
+ const extra=matches.length>8?"\n… et "+(matches.length-8)+" autre(s).":"";
+ return confirm(matches.length+" doublon(s) probable(s) détecté(s) avant "+label+".\n\n"+detail+extra+"\n\nAucune recette ne sera fusionnée automatiquement. Annuler pour éviter les doublons, ou OK pour importer quand même.");
 }
 function buildRecipeRecord(r,created,photo="",documentIds=[],gallery=[]){
  const category=CATS.includes(r.category)?r.category:guessCategory((r.category||"")+" "+r.title)||"Autres",categories=[...new Set([category,...(Array.isArray(r.categories)?r.categories.filter(c=>CATS.includes(c)):[])])],n=String(r.servings||"").match(/\d+/);
@@ -1765,6 +1770,8 @@ async function importBatchSelectedUnlocked(){
    }
    if(!save())throw new Error("La sauvegarde du carnet a échoué. Les résultats restent dans la file d'importation.");
    committed=true;
+   const detectedCount=all.filter(x=>x.status==="done").reduce((n,x)=>n+(Array.isArray(x.recipes)?x.recipes.length:(x.recipe?1:0)),0),linkedCount=groups.filter(g=>g.attachToExisting).length,createdCount=groups.length-linkedCount;
+   saveImportReport("photo",{filesAnalyzed:all.filter(x=>x.status==="done").length,detected:detectedCount,selected:chosen.length,created:createdCount,linked:linkedCount,duplicates:lastImportDuplicateMatches.length,duplicateExamples:lastImportDuplicateMatches.slice(0,12),skipped:Math.max(0,detectedCount-chosen.length),errors:all.filter(x=>x.status==="error").length,pending:all.filter(x=>x.status==="pending"||x.status==="processing").length});
    const importedByJob=new Map();
    for(const item of chosen){if(!importedByJob.has(item.job.id))importedByJob.set(item.job.id,new Set());importedByJob.get(item.job.id).add(item.index)}
    for(const job of all.filter(a=>a.status==="done")){
