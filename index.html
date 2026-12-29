@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.28</title>
+<title>Carnet de Cuisine — V16.6.29</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -340,6 +340,8 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
  <div class="modalhead"><div><p class="kicker">VOTRE CARNET VOUS APPARTIENT</p><h2>Sauvegarde & partage</h2></div><button class="close" data-close="backupModal">×</button></div>
  <p class="backuptext">Les recettes sont conservées dans le navigateur de cet appareil. La clé Gemini reste dans les paramètres locaux et n’est pas exportée. Exportez régulièrement une sauvegarde pour les conserver ou les transférer vers le téléphone de votre conjoint(e).</p>
  <button class="btn primary block" id="exportBtn">↧ Télécharger ma sauvegarde complète</button>
+ <button class="btn line block" id="storageInfoBtn" type="button">Vérifier l’espace de stockage</button>
+ <div class="ocr-status hidden" id="storageInfoStatus" role="status" aria-live="polite"></div>
  <label class="filelabel">Restaurer une sauvegarde JSON<input type="file" id="importFile" accept=".json,application/json"></label>
  <p class="backuptext">Le transfert par sauvegarde copie les recettes, photos, menus, listes de courses et PDF conservés. Les deux appareils ne se synchronisent pas automatiquement : chaque nouvel échange nécessite un nouvel export/import.</p>
  </section></div>
@@ -972,6 +974,38 @@ function localDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padSt
 function dayKey(i){let d=weekStart();d.setDate(d.getDate()+i);return localDateKey(d)}
 function renderPlan(){let el=$("weekGrid"),today=localDateKey(new Date());el.innerHTML=DAYS.map((day,i)=>{let date=dayKey(i),dt=new Date(date+"T12:00:00"),label=dt.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});return `<div class="day ${date===today?"today":""}"><h3>${day}</h3><div class="date">${label}</div>${MEALS.map(meal=>{let key=date+"_"+meal,rid=db.plan[key],r=db.recipes.find(x=>x.id===rid);return `<div class="meal"><small>${meal}</small><button class="${r?"":"emptymeal"}" data-plan="${key}">${r?esc(r.title):"+ Ajouter"}</button></div>`}).join("")}</div>`}).join("");el.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{planTarget=b.dataset.plan;$("planTitle").textContent="Choisir une recette · "+planTarget.split("_").slice(1).join(" ");$("planRecipe").innerHTML='<option value="">Choisir…</option>'+db.recipes.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join("");$("planRecipe").value=db.plan[planTarget]||"";open("planModal")})}
 function planShopping(){let ids=Object.values(db.plan).filter(Boolean);if(!ids.length){toast("Ajoutez d'abord des recettes au menu de la semaine.");return}const snapshot=snapshotShoppingState();let items=shoppingItems(),added=0;ids.forEach(id=>{let r=db.recipes.find(x=>x.id===id);if(r)(r.ingredients||[]).forEach(raw=>{let p=parseShoppingEntry(raw),found=items.find(x=>normalizeShoppingName(x.name)===normalizeShoppingName(p.name));if(found){if(p.quantity)found.quantity=mergeQuantity(found.quantity,p.quantity)}else{items.push({id:uid(),name:p.name,quantity:p.quantity,category:shoppingCategory(p.name),checked:false,from:r.title});added++}})});db.shopping=items;if(!save()){restoreShoppingState(snapshot);render();return}render();show("shopping");toast(added+" article(s) ajouté(s) depuis le menu.")}
+async function checkStorageInfo(){
+ const status=$("storageInfoStatus");
+ if(!status)return;
+ status.classList.remove("hidden","error");
+ status.textContent="Vérification du stockage de cet appareil…";
+ try{
+  if(!navigator.storage||typeof navigator.storage.estimate!=="function"){
+   status.textContent="Ce navigateur ne permet pas de mesurer précisément l’espace utilisé. Tes données restent enregistrées localement ; pense à télécharger régulièrement une sauvegarde.";
+   return;
+  }
+  const estimate=await navigator.storage.estimate();
+  const format=bytes=>{
+   if(!Number.isFinite(bytes))return "indisponible";
+   const units=["o","Ko","Mo","Go"];let value=bytes,index=0;
+   while(value>=1024&&index<units.length-1){value/=1024;index++}
+   return (index===0?Math.round(value):value.toFixed(1))+" "+units[index];
+  };
+  const usage=Number(estimate.usage),quota=Number(estimate.quota),parts=[];
+  if(Number.isFinite(usage))parts.push("Espace utilisé par Carnet de Cuisine et ses données locales : "+format(usage));
+  if(Number.isFinite(quota)&&quota>0){
+   parts.push("Plafond estimé par le navigateur : "+format(quota));
+   if(Number.isFinite(usage))parts.push("Marge estimée : "+format(Math.max(0,quota-usage)));
+  }
+  if(navigator.storage.persisted){try{const persistent=await navigator.storage.persisted();parts.push(persistent?"Conservation persistante accordée par le navigateur.":"Conservation persistante non garantie : le navigateur peut supprimer des données locales en cas de pression de stockage.")}catch(_){}}
+  parts.push("Cette estimation concerne l’ensemble des données du site, pas uniquement les recettes. Elle reste indicative.");
+  status.textContent=parts.join("\n");
+ }catch(error){
+  console.warn("Vérification du stockage impossible",error);
+  status.classList.add("error");
+  status.textContent="Impossible de mesurer le stockage pour le moment. Télécharge une sauvegarde complète avant toute opération de nettoyage.";
+ }
+}
 async function exportBackup(){
  try{
   const [docs,photos]=await Promise.all([getAllSourcePdfs(),getAllStoredPhotos()]);
@@ -981,7 +1015,7 @@ async function exportBackup(){
   if(mediaBytes>20*1024*1024&&!confirm("Cette sauvegarde contient environ "+Math.ceil(estimatedMb)+" Mo de données temporaires à préparer (médias encodés et mémoire de travail). Sur un téléphone, sa création peut prendre du temps. Continuer ?"))return;
   // Construit le JSON par fragments pour éviter de créer une seconde copie géante
   // de toutes les photos et de tous les PDF avec JSON.stringify(payload).
-  const base={app:"Carnet de Cuisine",version:"16.6.28",backupFormat:2,exportedAt:new Date().toISOString(),...db};
+  const base={app:"Carnet de Cuisine",version:"16.6.29",backupFormat:2,exportedAt:new Date().toISOString(),...db};
   const parts=["{",JSON.stringify(base).slice(1,-1),',"sourceDocuments":['];
   for(let i=0;i<validDocs.length;i++){
    const d=validDocs[i];if(i)parts.push(",");
@@ -994,7 +1028,7 @@ async function exportBackup(){
   }
   parts.push("]}");
   const blob=new Blob(parts,{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-28.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  a.href=url;a.download="carnet-de-cuisine-sauvegarde-v16-6-29.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   toast("Sauvegarde complète créée : "+db.recipes.length+" recette(s), "+validPhotos.length+" photo(s) et "+validDocs.length+" PDF.");
  }catch(e){console.error("Export sauvegarde impossible",e);toast(e.message||"Impossible de créer la sauvegarde complète. Vérifiez l'espace disponible.")}
 }
@@ -2550,7 +2584,7 @@ $("openRecipeShopping").onclick=()=>{$("recipeShoppingSearch").value="";renderRe
 $("recipeShoppingSearch").oninput=renderRecipeShoppingChoices;
 $("confirmRecipeShopping").onclick=()=>{const ids=[...$("recipeShoppingChoices").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);if(!ids.length){toast("Sélectionnez au moins une recette.");return}const snapshot=snapshotShoppingState(),items=shoppingItems();let added=0,merged=0;ids.forEach(id=>{const r=db.recipes.find(x=>x.id===id);if(!r)return;(r.ingredients||[]).forEach(raw=>{const p=parseShoppingEntry(raw);if(!p.name)return;const found=items.find(x=>normalizeShoppingName(x.name)===normalizeShoppingName(p.name));if(found){if(p.quantity){found.quantity=mergeQuantity(found.quantity,p.quantity);merged++}found.from=found.from?found.from+", "+r.title:r.title}else{items.push({id:uid(),name:p.name,quantity:p.quantity,category:shoppingCategory(p.name),checked:false,from:r.title});added++}})});db.shopping=items;if(!save()){restoreShoppingState(snapshot);render();return}render();close("recipeShoppingModal");show("shopping");toast(added+" article(s) ajouté(s), "+merged+" quantité(s) regroupée(s).")};
 $("savePlan").onclick=()=>{let id=$("planRecipe").value;if(!id){toast("Choisissez une recette.");return}const previous={...db.plan};db.plan[planTarget]=id;if(!save()){db.plan=previous;render();return}close("planModal");render();toast("Repas ajouté au menu.")};
-/* Les actions Gemini sont gérées une seule fois par le gestionnaire global. */$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
+/* Les actions Gemini sont gérées une seule fois par le gestionnaire global. */$("deleteGemini").onclick=()=>{if(!confirm("Supprimer définitivement la clé Gemini de cet appareil ?"))return;localStorage.removeItem(GEMINI_KEY_STORAGE);localStorage.removeItem(GEMINI_VAULT_STORAGE);unlockedGeminiKey="";geminiCryptoKey=null;$("geminiApiKey").value="";updateVaultState("Aucune clé enregistrée.");settingsStatus("Clé API supprimée de ce navigateur.")};$("backupOpen").onclick=()=>open("backupModal");$("exportBtn").onclick=exportBackup;$("storageInfoBtn").onclick=checkStorageInfo;$("importFile").onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=""};
 }
 document.addEventListener("click",async e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
