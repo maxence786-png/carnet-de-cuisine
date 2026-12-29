@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#263d32"><title>Diagnostic local — Carnet de Cuisine</title>
+<style>
+:root{color-scheme:light;--ink:#263d32;--green:#466b53;--paper:#fffefa;--bg:#f4f5ef;--line:#dfe5dc;--muted:#68776c}*{box-sizing:border-box}body{margin:0;padding:22px 14px 40px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}.wrap{max-width:760px;margin:auto}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #263d320d}h1{font-size:26px;margin:4px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}.status{padding:12px;border-radius:12px;background:#eef2e9;margin:12px 0}.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.value{font-weight:700;text-align:right;overflow-wrap:anywhere}.btn{display:inline-block;background:var(--green);color:white;border:0;border-radius:12px;padding:12px 16px;font-weight:700;text-decoration:none;cursor:pointer;margin:6px 6px 0 0}.btn:disabled{opacity:.45;cursor:not-allowed}.warn{background:#fff2df;color:#67471c;padding:12px;border-radius:12px}.good{color:#24623b}.bad{color:#9a382f}code{overflow-wrap:anywhere}small{font-size:13px}.actions{display:flex;flex-wrap:wrap;gap:8px}ul{padding-left:20px}
+</style></head><body><main class="wrap">
+<p class="muted">CARNET DE CUISINE · OUTIL DE CONTRÔLE EN LECTURE SEULE</p><h1>Diagnostic et récupération</h1>
+<p>Cette page vérifie les données enregistrées sur cet appareil. Elle ne modifie, ne supprime et ne réinitialise rien. Aucune donnée n'est envoyée sur Internet.</p>
+<div class="card"><h2>État du stockage des recettes</h2><div id="mainStatus" class="status">Vérification en cours…</div><div id="details"></div>
+<div class="actions"><button id="export" class="btn" disabled>Exporter les données locales</button><button id="refresh" class="btn">Relancer le diagnostic</button><a class="btn" href="./">Retour au carnet</a></div>
+<p class="muted"><small>L'export contient les données de recettes présentes dans le stockage local. Il peut inclure des informations privées et des photos intégrées. Ne le partage qu'avec le support auquel tu fais confiance.</small></p></div>
+<div class="card"><h2>Bases de données de photos et documents</h2><div id="dbStatus" class="muted">Vérification…</div></div>
+<div class="card"><h2>Que faire ensuite ?</h2><ol><li>Appuie sur « Exporter les données locales » si le bouton est disponible.</li><li>Conserve le fichier sans le modifier.</li><li>Transmets-moi d'abord les résultats affichés (nombre de recettes, état du stockage et bases détectées). N'envoie le fichier JSON que si je te le demande.</li></ol><div class="warn">Ne désinstalle pas l'application et ne vide pas les données du navigateur.</div></div>
+</main><script>
+const KEY="carnetCuisine_v3";
+const $=id=>document.getElementById(id);
+function row(k,v){return '<div class="row"><span>'+k+'</span><span class="value">'+v+'</span></div>'}
+function safeSize(s){return (new Blob([s]).size/1024/1024).toFixed(2)+" Mo"}
+function diagnose(){
+ let raw=null,data=null,error="";
+ try{raw=localStorage.getItem(KEY);if(raw!==null)data=JSON.parse(raw)}catch(e){error=e.name+": "+e.message}
+ const valid=!!data&&typeof data==="object";
+ const recipes=valid&&Array.isArray(data.recipes)?data.recipes:null;
+ const status=$("mainStatus");
+ if(error){status.className="status bad";status.textContent="Le stockage de recettes existe peut-être, mais sa lecture ou son analyse a échoué : "+error}
+ else if(raw===null){status.className="status warn";status.textContent="La clé de données principale (« "+KEY+" ») est absente dans ce navigateur pour cette adresse."}
+ else if(!valid){status.className="status bad";status.textContent="La clé existe ("+safeSize(raw)+"), mais son contenu n'est pas un objet JSON exploitable. Le contenu original est conservé."}
+ else if(!recipes){status.className="status warn";status.textContent="Le fichier local existe, mais il ne contient pas de tableau « recipes » reconnu."}
+ else if(recipes.length===0){status.className="status warn";status.textContent="La clé est lisible, mais elle contient 0 recette."}
+ else{status.className="status good";status.textContent=recipes.length+" recette(s) trouvée(s) dans le stockage local. Les données sont présentes : le problème se situe probablement dans le chargement ou l'affichage de l'application."}
+ let html="";
+ html+=row("Clé locale",KEY);
+ html+=row("Données présentes",raw===null?"Non":"Oui");
+ html+=row("Taille de la sauvegarde locale",raw===null?"—":safeSize(raw));
+ html+=row("Nombre de recettes",recipes?recipes.length:(valid?"Champ absent":"Non déterminé"));
+ html+=row("Listes de courses",valid&&Array.isArray(data.shoppingLists)?data.shoppingLists.length:"Non déterminé");
+ html+=row("Fiches Muse en attente",valid&&Array.isArray(data.pendingMuseRecipes)?data.pendingMuseRecipes.length:"Non déterminé");
+ html+=row("Historique des imports",valid&&Array.isArray(data.importHistory)?data.importHistory.length:"Non déterminé");
+ const other=Object.keys(localStorage).filter(k=>/cuisine|recipe|recette/i.test(k)&&k!==KEY);
+ html+=row("Autres clés liées aux recettes",other.length?other.join(", "):"Aucune détectée");
+ $("details").innerHTML=html;
+ $("export").disabled=raw===null;
+ $("export").onclick=()=>{const blob=new Blob([raw],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="carnet-cuisine-diagnostic-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+ inspectDatabases();
+}
+function inspectDatabases(){
+ const out=$("dbStatus");
+ if(!indexedDB){out.textContent="IndexedDB indisponible dans ce navigateur.";return}
+ if(typeof indexedDB.databases!=="function"){out.textContent="Ce navigateur ne permet pas d'énumérer les bases sans risque de les créer. Aucune base n'a été ouverte ni créée.";return}
+ indexedDB.databases().then(list=>{
+  if(!list.length){out.textContent="Aucune base IndexedDB détectée.";return}
+  out.innerHTML=list.map(d=>row(d.name||"Base sans nom","version "+(d.version||"?"))).join("");
+  for(const name of ["carnetCuisinePhotos","carnetCuisineDocuments"]){
+   if(!list.some(d=>d.name===name))continue;
+   const request=indexedDB.open(name);
+   request.onsuccess=()=>{const db=request.result;const stores=[...db.objectStoreNames];let summary=name+" : "+(stores.join(", ")||"aucun magasin");for(const store of stores){try{const tx=db.transaction(store,"readonly"),req=tx.objectStore(store).count();req.onsuccess=()=>{const p=document.createElement("div");p.className="row";p.innerHTML="<span>"+name+" / "+store+"</span><span class='value'>"+req.result+" élément(s)</span>";out.appendChild(p)}}catch(e){}}const p=document.createElement("div");p.className="muted";p.textContent=summary;out.appendChild(p);db.close()};
+   request.onerror=()=>{const p=document.createElement("p");p.textContent=name+" : lecture impossible.";out.appendChild(p)};
+  }
+ }).catch(e=>out.textContent="Énumération impossible : "+e.message);
+}
+$("refresh").onclick=diagnose;diagnose();
+</script></body></html>
