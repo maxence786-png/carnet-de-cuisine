@@ -1246,7 +1246,7 @@ async function importBackup(file){
     return copy;
    }):[],
    museImportHistory:Array.isArray(backup.museImportHistory)?backup.museImportHistory:[],
-   hiddenCategories:Array.isArray(backup.hiddenCategories)?backup.hiddenCategories.filter(item=>typeof item==="string"&&item.trim()).map(item=>item.trim().replace(/\\s+/g," ")):[],
+   hiddenCategories:Array.isArray(backup.hiddenCategories)?backup.hiddenCategories.filter(item=>typeof item==="string"&&item.trim()).map(item=>item.trim().replace(/\s+/g," ")):[],
    importHistory:Array.isArray(backup.importHistory)?backup.importHistory:[],
    importedFiles:Array.isArray(backup.importedFiles)?backup.importedFiles:[]
   };
