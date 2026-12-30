@@ -733,7 +733,7 @@ async function submitRecipe(e){
    if(!Array.isArray(data.sourceDocumentIds))data.sourceDocumentIds=[];
    data.sourceDocumentIds.push(documentId);
   }
-  data.sourceDocumentIds=[...new Set(data.recipeSourceDocumentIds(r))];
+  data.sourceDocumentIds=[...new Set(recipeSourceDocumentIds(data))];
   await prepareRecipePhotos(data,stagedPhotoRefs);
   if(old)db.recipes=db.recipes.map(x=>x.id===id?data:x);else db.recipes.push(data);
   if(!save()){db.recipes=previousRecipes;throw new Error("Sauvegarde impossible : la recette et ses médias temporaires n’ont pas été conservés. Libérez de l’espace puis réessayez.")}
