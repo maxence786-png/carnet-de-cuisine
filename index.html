@@ -651,10 +651,10 @@ async function generateMissingDishImages(){
 }
 function glutenRecipeReview(recipe){
  const source=Array.isArray(recipe.ingredients)?recipe.ingredients:[];
- const text=source.map(x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.ingredient||x.text||''):'' )).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr');
+ const text=source.map(x=>typeof x==='string'?x:(x&&typeof x==='object'?(x.name||x.ingredient||x.text||''):'' )).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
  const explicit=['sans gluten','sans-gluten','gluten free','gluten-free'].some(x=>text.includes(x));
  const terms=['farine de ble','ble','orge','seigle','epeautre','kamut','malt','chapelure','biscotte','semoule de ble','couscous','boulgour','seitan','nouilles de ble'];
- const found=terms.filter(x=>text.includes(x));
+ const found=terms.filter(term=>{const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('(^|[^a-z])'+escaped+'($|[^a-z])').test(text)});
  const ambiguous=['sauce soja','bouillon','sauce','epices','marinade','levure chimique','charcuterie','fecule','amidon'].filter(x=>text.includes(x));
  if(explicit)return {kind:'explicit',reason:'Mention « sans gluten » présente dans les ingrédients ; vérifier les produits et les traces.'};
  if(found.length)return {kind:'risk',reason:'Marqueur(s) contenant du gluten repéré(s) : '+found.join(', ')};
