@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.73</title>
+<title>Carnet de Cuisine — V16.6.74</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -122,7 +122,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 </header>
 <main class="wrap">
  <section class="hero">
-  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.73</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
+  <div><p class="kicker">VOTRE BIBLIOTHÈQUE GOURMANDE · V16.6.74</p><h1>Qu'est-ce qu'on<br><em>cuisine aujourd'hui ?</em></h1><p class="desc">Vos recettes Instagram, vos trouvailles du web et vos classiques réunis dans un seul carnet.</p><div class="media-actions"><button class="btn primary" id="addHero">＋ Ajouter une recette</button><button class="btn soft" id="batchOpen">▧ Importer plusieurs photos</button></div></div>
   <div class="hero-art"><div class="dish">🥘</div><span class="leaf a">✦</span><span class="leaf b">✧</span></div>
  </section>
  <nav class="nav">
@@ -210,7 +210,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 25px;color:#929c92;font-size:
 
 <section class="view hidden" id="museView"><div class="head"><div><p class="kicker">INSTAGRAM → MUSE → CARNET DE CUISINE</p><h2>Boîte de réception Muse</h2></div></div><div class="importbox" style="margin-bottom:14px"><strong>① Préparer la surveillance hebdomadaire dans Muse</strong><p>Cette application reste sans serveur : elle ne peut pas réveiller Muse ni lire directement tes collections Instagram. Muse peut utiliser son connecteur Instagram et ses tâches récurrentes ; demande-lui de surveiller exclusivement ta collection « Bouffe » une fois par semaine et de préparer un lot JSON des nouvelles recettes. Tu gardes la main sur chaque ajout.</p><div class="media-actions"><button type="button" class="btn primary" id="copyMuseDailyPrompt">Copier les consignes de tâche hebdomadaire</button><a class="btn soft" id="openMuseInbox" href="https://muse.ai/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Ouvrir Muse ↗</a></div><p class="subtle">Connecte Instagram dans Muse, colle les consignes, puis vérifie la tâche dans « Upcoming / À venir ».</p></div><div class="importbox" style="margin-bottom:18px"><strong>② Importer les fiches préparées par Muse</strong><p>Copie le JSON renvoyé par Muse, colle-le ici puis ajoute les recettes à la file de validation. Rien n’entre dans ta bibliothèque à cette étape.</p><label class="field">Lien du Reel (facultatif)<input id="museInboxUrl" type="url" placeholder="https://www.instagram.com/reel/..."></label><label class="field">Fiches JSON de Muse<textarea id="museJsonInput" rows="9" placeholder="Colle ici le JSON renvoyé par Muse"></textarea></label><label class="field">Ou sélectionner plusieurs fichiers JSON<input type="file" id="museJsonFiles" accept=".json,application/json" multiple></label><div class="media-actions"><button type="button" class="btn primary" id="queueMuseJson">Analyser et placer en validation</button><button type="button" class="btn line" id="copyMuseFormatPrompt">Copier le format JSON à demander</button></div><div class="ocr-status hidden" id="museImportStatus" role="status"></div></div><div class="head"><div><p class="kicker">AUCUN AJOUT AUTOMATIQUE</p><h2>À valider avant ajout</h2><p class="subtle">Chaque fiche doit être relue. Tu peux l’ajouter à tes recettes ou la refuser individuellement.</p></div></div><div id="musePendingList" class="bulk-list"></div><div class="empty hidden" id="musePendingEmpty"><div class="big">✦</div><h3>Aucune recette en attente</h3><p>Les prochaines fiches JSON copiées depuis Muse apparaîtront ici.</p></div><div class="head" style="margin-top:24px"><div><p class="kicker">SUIVI LOCAL</p><h2>Historique des imports Muse</h2><p class="subtle">Les lots sont conservés sur cet appareil, sans synchronisation externe.</p></div></div><div id="museImportHistory" class="bulk-list"></div><div class="empty hidden" id="museHistoryEmpty"><h3>Aucun lot importé</h3><p>Les prochains imports apparaîtront ici.</p></div></section>
 </main>
-<footer><span>✳ Carnet de Cuisine V16.6.73</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
+<footer><span>✳ Carnet de Cuisine V16.6.74</span><span>Bibliothèque privée enregistrée sur cet appareil.</span></footer>
 
 <div class="modalbg hidden" id="recipeModal"><section class="modal pad">
  <div class="modalhead"><div><p class="kicker">VOTRE NOUVELLE TROUVAILLE</p><h2 id="formTitle">Ajouter une recette</h2></div><button class="close" data-close="recipeModal">×</button></div>
@@ -2000,7 +2000,7 @@ async function importBatchSelectedUnlocked(){
  finally{batchImportBusy=false;if(importButton){importButton.disabled=false;importButton.textContent="Importer les recettes validées"}if(status)status.textContent="Importation terminée ou interrompue. Vérifiez les résultats."}
 }
 async function importBatchSelected(){return withImportLock("carnet-cuisine-photo-import",importBatchSelectedUnlocked)}
-async function clearBatchQueue(){
+async function clearBatchQueueUnlocked(){
  const button=$("batchClear");
  const message=batchRunning
   ?"Une analyse est en cours. Vider la file maintenant ? La photo en cours sera ignorée à son retour. Les recettes déjà enregistrées ne seront pas touchées."
@@ -2031,6 +2031,8 @@ async function clearBatchQueue(){
   if(button){button.disabled=false;button.textContent="Vider la file"}
  }
 }
+
+async function clearBatchQueue(){return withImportLock("carnet-cuisine-photo-import",clearBatchQueueUnlocked)}
 
 async function addPdfBatchFiles(files,silent=false){const existing=await pdfBatchAll(),seen=new Set(existing.map(x=>x.sourceFingerprint?"fp:"+x.sourceFingerprint:"meta:"+x.name+"|"+x.size+"|"+x.lastModified));let added=0,skipped=0,failed=[];for(const f of files){if(batchZipCancelRequested&&f.zipPath)break;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){skipped++;continue}const displayName=f.zipPath||f.name,sig=`${displayName}|${f.size}|${f.lastModified}`,sourceFingerprint=await fingerprintImportFile(f,displayName);if(seen.has("fp:"+sourceFingerprint)||seen.has("meta:"+sig)){skipped++;continue}if((db.importedFiles||[]).some(x=>x.fingerprint===sourceFingerprint&&isImportedFileComplete(x))){skipped++;continue}if(f.size>15*1024*1024){failed.push({name:displayName,error:"PDF supérieur à la limite de 15 Mo"});continue}if(batchZipCancelRequested&&f.zipPath)break;try{await pdfBatchPut({id:uid(),name:displayName,size:f.size,lastModified:f.lastModified,sourceFingerprint,blob:f,status:"pending",recipes:[],sourceDocumentId:"",error:"",created:Date.now()});seen.add("fp:"+sourceFingerprint);added++}catch(error){failed.push({name:displayName,error:error?.message||"échec d’enregistrement"});console.warn("PDF non ajouté à la file",displayName,error)}}await renderPdfBatch();if(!silent)toast(`${added} PDF réellement ajouté(s) à la file${skipped?" · "+skipped+" ignoré(s)":""}${failed.length?" · "+failed.length+" échec(s)":""}.`);return {added,skipped,failed}}
 async function renderPdfBatch(){
@@ -2176,7 +2178,7 @@ async function importPdfBatchSelectedUnlocked(){
 async function importPdfBatchSelected(){return withImportLock("carnet-cuisine-pdf-import",importPdfBatchSelectedUnlocked)}
 async function auditAllStoredPdfs(){if(pdfBatchRunning){toast("Une analyse PDF est déjà en cours.");return}try{const docs=await getAllSourcePdfs();if(!docs.length){toast("Aucun PDF conservé à réexaminer.");return}const jobs=await pdfBatchAll(),known=new Set(jobs.map(x=>x.sourceDocumentId).filter(Boolean));let added=0;for(const doc of docs){if(known.has(doc.id))continue;await pdfBatchPut({id:uid(),name:doc.name,size:doc.size||doc.blob?.size||0,lastModified:doc.createdAt||0,blob:doc.blob,status:"pending",recipes:[],sourceDocumentId:doc.id,auditExisting:true,error:"",created:Date.now()});added++}await renderPdfBatch();$("pdfAuditStatus").textContent=added?`${added} PDF ajouté(s) à la file de vérification. Ouvrez Ajouter une recette, puis lancez l’analyse des PDF.`:"Tous les PDF sont déjà dans la file ou ont déjà été vérifiés.";toast(`${added} PDF à réexaminer.`);addForm()}catch(e){$("pdfAuditStatus").textContent=e.message||"Impossible de préparer la vérification."}}
 async function retryPdfBatchErrors(){for(const x of await pdfBatchAll())if(x.status==="error"){x.status="pending";x.error="";await pdfBatchPut(x)}await renderPdfBatch()}
-async function clearPdfBatch(){
+async function clearPdfBatchUnlocked(){
  if(pdfBatchImportBusy){toast("Une importation de recettes est en cours. Attendez sa fin avant de vider la file PDF.");return}
  if(!confirm("Vider toute la file PDF ? Les recettes non importées seront perdues de la file (les PDF déjà enregistrés dans la bibliothèque restent conservés)."))return;
  const button=$("pdfBatchClear"),oldLabel=button?.textContent;
@@ -2205,6 +2207,8 @@ async function clearPdfBatch(){
   if(button){button.disabled=false;button.textContent=oldLabel||"Vider la file"}
  }
 }
+
+async function clearPdfBatch(){return withImportLock("carnet-cuisine-pdf-import",clearPdfBatchUnlocked)}
 
 function recipePrompt(sourceText){
  return `Tu es un assistant spécialisé dans la lecture de recettes de cuisine en français.
