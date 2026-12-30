@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light">
-<title>Carnet de Cuisine — V16.6.76</title>
+<title>Carnet de Cuisine — V16.6.77</title>
 <style>
 :root{--bg:#f6f5f0;--paper:#fffefa;--ink:#263d32;--green:#466b53;--sage:#e8eee5;--sage2:#dce7da;--muted:#7d897f;--line:#e7e8df;--gold:#c58d50;--red:#b65d50;--shadow:0 12px 35px #263d3210}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a8c0a5;outline-offset:2px}
@@ -561,7 +561,17 @@ function recipeMinutes(value){
  if(!found){const only=t.match(/^\s*(\d+)\s*$/);if(only){m=parseInt(only[1],10);found=true}}
  return found?Math.round(h*60+m):0;
 }
-function recipeSearchText(r){return [r.title,r.category,...(r.categories||[]),r.url,...(r.sourceUrls||[]),r.notes,...(r.ingredients||[]),...(r.steps||[]),...(r.tags||[]),r.difficulty,r.time,r.temperature].filter(Boolean).join(" ").toLocaleLowerCase("fr")}
+function searchFieldText(value){
+ if(value==null)return "";
+ if(Array.isArray(value))return value.map(item=>{
+  if(item==null)return "";
+  if(typeof item==="object")return [item.name,item.ingredient,item.text,item.title,item.description].filter(Boolean).join(" ");
+  return String(item);
+ }).join(" ");
+ if(typeof value==="object")return [value.name,value.ingredient,value.text,value.title,value.description].filter(Boolean).join(" ");
+ return String(value);
+}
+function recipeSearchText(r){return [r?.title,r?.category,searchFieldText(r?.categories),r?.url,searchFieldText(r?.sourceUrls),r?.notes,searchFieldText(r?.ingredients),searchFieldText(r?.steps),searchFieldText(r?.tags),r?.difficulty,r?.time,r?.temperature].filter(Boolean).join(" ").toLocaleLowerCase("fr")}
 const SEARCH_STOP_WORDS=new Set(["a","au","aux","avec","ce","ces","dans","de","des","du","elle","en","et","il","je","la","le","les","leur","lui","ma","mais","me","mes","moi","mon","ne","nos","notre","nous","on","ou","par","pour","quelle","quelles","quel","quels","que","qui","sa","se","ses","son","sur","ta","te","tes","toi","ton","tous","tout","tu","un","une","vos","votre","vous","y","recette","recettes","trouve","trouver","cherche","chercher","montre","donne","faire","fais","voudrais","veux","peux","peut","est","sont","comment"]);
 function searchFold(value){return String(value??"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function searchStem(word){let w=word;if(w.length>4&&/(s|x)$/.test(w))w=w.slice(0,-1);return w}
